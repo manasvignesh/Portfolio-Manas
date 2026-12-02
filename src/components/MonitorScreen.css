@@ -1,0 +1,513 @@
+/* Positioned over physical Main Monitor inner screen (1376x768 plate bounds):
+ * TL (47.31%, 33.85%), TR (78.05%, 34.24%), BR_proj (77.91%, 66.02%), BL (47.02%, 63.80%).
+ * Occluded at bottom-right behind foreground laptop aluminum lid corner (74%..100% X, 79.4%..100% Y). */
+.desk-monitor-screen {
+  position: absolute;
+  left: 47.02%;
+  top: 33.85%;
+  width: 31.03%;
+  height: 32.17%;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: 3px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0b0e15 0%, #090b10 100%);
+  /* Exact trapezoidal bezel match + foreground MacBook lid notch cutout */
+  clip-path: polygon(
+    0.9% 0%,
+    100% 1.2%,
+    100% 82.6%,
+    77.8% 79.4%,
+    76.4% 80.2%,
+    75.6% 82.4%,
+    74.4% 91.5%,
+    73.9% 98.8%,
+    0% 93.1%
+  );
+  filter: brightness(0.97) contrast(1.03);
+  box-shadow: inset 0 0 14px rgba(3, 5, 10, 0.85);
+  transition: filter 220ms ease;
+}
+
+.desk-monitor-screen.is-hovered {
+  filter: brightness(1.09) contrast(1.05);
+}
+
+.monitor-os {
+  position: relative;
+  width: 100%;
+  height: 94.5%;
+  padding: 2% 2% 2.4% 2%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--font-sans);
+  color: #edf1f7;
+}
+
+.monitor-desktop {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.56fr) minmax(0, 0.94fr);
+  gap: 5px;
+}
+
+/* Browser window */
+.monitor-browser {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: #10141d;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.monitor-browser__chrome {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2.5px 6px;
+  background: #171c28;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+
+.monitor-traffic {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.monitor-traffic span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.monitor-traffic span:nth-child(1) {
+  background: rgba(255, 95, 87, 0.8);
+}
+
+.monitor-traffic span:nth-child(2) {
+  background: rgba(254, 188, 46, 0.8);
+}
+
+.monitor-traffic span:nth-child(3) {
+  background: rgba(40, 200, 64, 0.8);
+}
+
+.monitor-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1.5px 7px;
+  border-radius: 3px;
+  background: #10141d;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: clamp(11px, 0.78cqw, 12px);
+  font-weight: 600;
+  line-height: 1.1;
+  color: #f4f2ed;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.monitor-tab svg {
+  color: #ff5c2b;
+  flex-shrink: 0;
+}
+
+.monitor-browser__address {
+  padding: 2.5px 6px;
+  background: #131823;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.monitor-url {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 1.5px 6px;
+  border-radius: 4px;
+  background: rgba(8, 10, 15, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 0.74cqw, 11.5px);
+  line-height: 1.1;
+  color: #a9b4c9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.monitor-discover {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: radial-gradient(circle at 85% 0%, rgba(255, 79, 31, 0.12), transparent 55%), #0f131b;
+}
+
+.monitor-discover__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.monitor-discover__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.monitor-discover__title {
+  font-size: clamp(12px, 0.94cqw, 14px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: #f9f7f3;
+}
+
+.monitor-discover__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ff4f1f;
+}
+
+.monitor-discover__wordmark {
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 0.74cqw, 11.5px);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: rgba(244, 242, 237, 0.64);
+}
+
+.monitor-chips {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.monitor-chip {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: clamp(11px, 0.74cqw, 11.5px);
+  font-weight: 500;
+  line-height: 1.1;
+  color: #cfd6e3;
+  white-space: nowrap;
+}
+
+.monitor-chip.is-active {
+  background: #ff4f1f;
+  border-color: #ff6a3f;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.monitor-cards {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.monitor-featured-card {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #171d29 0%, #131823 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  align-items: center;
+  min-height: 0;
+}
+
+.monitor-featured-card__thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0c0e14;
+}
+
+.monitor-featured-card__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 46%;
+}
+
+.monitor-featured-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.monitor-featured-card__tag {
+  font-family: var(--font-mono);
+  font-size: clamp(10px, 0.68cqw, 11px);
+  line-height: 1.1;
+  color: #ff7a4f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.monitor-featured-card__headline {
+  font-size: clamp(11px, 0.84cqw, 13px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.monitor-featured-card__meta {
+  font-size: clamp(10px, 0.7cqw, 11px);
+  line-height: 1.1;
+  color: #9ba5b8;
+  white-space: nowrap;
+}
+
+.monitor-mini-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  min-width: 0;
+}
+
+.monitor-mini-card__tag {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(56, 189, 248, 0.16);
+  font-family: var(--font-mono);
+  font-size: clamp(10px, 0.68cqw, 11px);
+  line-height: 1.15;
+  color: #7dd3fc;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.monitor-mini-card__title {
+  font-size: clamp(11px, 0.78cqw, 12px);
+  font-weight: 600;
+  line-height: 1.15;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Integrated terminal pane */
+.monitor-terminal {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #080b10;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.monitor-terminal__head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  background: #10151f;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 0.76cqw, 12px);
+  line-height: 1.1;
+  color: #a8b3c7;
+  white-space: nowrap;
+}
+
+.monitor-terminal__head svg {
+  color: #d58b43;
+  flex-shrink: 0;
+}
+
+.monitor-terminal__body {
+  padding: 6px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-mono);
+}
+
+.monitor-term-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: clamp(11px, 0.76cqw, 12px);
+  line-height: 1.2;
+}
+
+.monitor-term-line .is-cmd {
+  color: #d8dee9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.monitor-term-line .is-ok {
+  color: #4ade80;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.monitor-term-meta {
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  font-size: clamp(11px, 0.72cqw, 11.5px);
+  line-height: 1.2;
+  color: #7dd3fc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Taskbar strip aligned across visible left 73% before foreground laptop notch */
+.monitor-taskbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 7px;
+  padding-right: 27%;
+  border-radius: 4px;
+  background: rgba(15, 19, 28, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.monitor-taskbar__icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.monitor-task-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 3px;
+  color: #9ba5b8;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.monitor-task-icon.is-running {
+  color: #ffffff;
+  background: rgba(255, 79, 31, 0.28);
+  border: 1px solid rgba(255, 79, 31, 0.52);
+}
+
+.monitor-taskbar__workspace {
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 0.74cqw, 11.5px);
+  line-height: 1;
+  color: rgba(224, 221, 215, 0.62);
+  white-space: nowrap;
+}
+
+.monitor-taskbar__clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 0.78cqw, 12px);
+  font-weight: 600;
+  line-height: 1;
+  color: #f4f2ed;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.monitor-taskbar__live-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--red-signal);
+  box-shadow: 0 0 6px rgba(255, 23, 29, 0.8);
+}
+
+/* Realism overlays: subtle scanlines, ambient glass reflection & vignette */
+.monitor-realism-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(255, 255, 255, 0.025) 2px,
+    rgba(255, 255, 255, 0.025) 3px
+  );
+}
+
+.monitor-realism-reflection {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(
+      ellipse 34% 62% at 6% 36%,
+      rgba(225, 165, 102, 0.12) 0%,
+      transparent 75%
+    ),
+    linear-gradient(
+      128deg,
+      rgba(255, 255, 255, 0.09) 0%,
+      rgba(255, 255, 255, 0.025) 28%,
+      transparent 52%
+    );
+}
+
+.monitor-realism-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 86% 84% at 50% 48%,
+    transparent 62%,
+    rgba(4, 6, 10, 0.56) 100%
+  );
+  box-shadow: inset 0 0 8px rgba(4, 6, 10, 0.78);
+}

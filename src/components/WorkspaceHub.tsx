@@ -1,40 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Check, ChevronRight, LampDesk, Volume2, VolumeX } from 'lucide-react';
+import { ArrowUpRight, Check, LampDesk, Volume2, VolumeX } from 'lucide-react';
 import { WORKSPACE_HOTSPOTS, WORKSPACE_PINBOARD, type WorkspaceHotspot } from '../data/portfolio';
 import { useLamp } from '../lib/lampContext';
 import { useLenis } from '../lib/useLenis';
+import { LaptopScreen } from './LaptopScreen';
+import { MonitorScreen } from './MonitorScreen';
 import { RainCanvas } from './RainCanvas';
 import './WorkspaceHub.css';
 
 const BOOK_SPINES = ['AI Systems', 'Product Eng', 'Open Source'];
-
-const MONITOR_SLIDES = [
-  {
-    slug: 'breakpoint',
-    eyebrow: 'GOOGLE PLAY · LIVE APP',
-    title: 'BREAKPOINT',
-    line: 'Tech news reels & creator feed.',
-    image: '/assets/projects/breakpoint/screen-2.webp',
-    route: '/work/breakpoint',
-  },
-  {
-    slug: 'pen-fight',
-    eyebrow: 'PHYSICS ARENA · PLAYABLE BUILD',
-    title: 'PEN FIGHT',
-    line: 'Physics desk duels & unlockable pens.',
-    image: '/assets/projects/pen-fight/arena-poster.jpg',
-    route: '/work/pen-fight',
-  },
-  {
-    slug: 'vaak',
-    eyebrow: 'CLASSROOM AI · SPEECH & NOTES',
-    title: 'VAAK',
-    line: 'Live multilingual classroom captions.',
-    image: '/assets/projects/vaak/vaak-classroom.webp',
-    route: '/work/vaak',
-  },
-];
 
 const POLAROIDS = [
   {
@@ -123,10 +98,11 @@ export function WorkspaceHub() {
   const { lampMode, cycleLampMode: cycleSharedLampMode } = useLamp();
   const { scrollTo, reducedMotion: contextReduced } = useLenis();
   const stageRef = useRef<HTMLDivElement>(null);
+  const depthFrameRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
-  const [monitorSlideIdx, setMonitorSlideIdx] = useState(0);
+  const [stageSize, setStageSize] = useState({ width: 1440, height: 804 });
   const [rainAudioOn, setRainAudioOn] = useState(false);
   const [cursorNorm, setCursorNorm] = useState({ x: 0.5, y: 0.5, px: 0, py: 0 });
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -136,6 +112,24 @@ export function WorkspaceHub() {
   const isReduced = reducedMotion || contextReduced;
 
   const focusedId = activeId ?? pinnedId;
+
+  useLayoutEffect(() => {
+    const el = depthFrameRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setStageSize({ width: rect.width, height: rect.height });
+      }
+    };
+
+    measure();
+    if (!('ResizeObserver' in window)) return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -294,7 +288,6 @@ export function WorkspaceHub() {
 
   const activeSpot = WORKSPACE_HOTSPOTS.find((h) => h.id === focusedId) ?? null;
   const activeDetail = focusedId ? HOTSPOT_DETAILS[focusedId] : null;
-  const currentMonitorSlide = MONITOR_SLIDES[monitorSlideIdx];
 
   return (
     <section
@@ -312,6 +305,7 @@ export function WorkspaceHub() {
           onMouseLeave={handleMouseLeave}
         >
           <div
+            ref={depthFrameRef}
             className="workspace-depth-frame"
             style={
               reducedMotion
@@ -377,80 +371,25 @@ export function WorkspaceHub() {
               ))}
             </div>
 
-            {/* Real HTML/CSS overlay: Diegetic Live Monitor Screen inside bezel */}
+            {/* Ambient screen light spill onto wall, keyboard, and laptop deck */}
             <div
-              className={`desk-monitor-screen ${focusedId === 'monitor' ? 'is-awake' : ''}`}
-              aria-hidden={focusedId !== 'monitor'}
-            >
-              <div className="desk-monitor-screen__bar">
-                <span className="font-mono-meta">AFTER-HOURS // DISPLAY_01</span>
-                <div className="desk-monitor-screen__dots">
-                  {MONITOR_SLIDES.map((slide, idx) => (
-                    <button
-                      key={slide.slug}
-                      type="button"
-                      tabIndex={focusedId === 'monitor' ? 0 : -1}
-                      className={idx === monitorSlideIdx ? 'is-current' : ''}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setMonitorSlideIdx(idx);
-                      }}
-                      aria-label={`Preview ${slide.title} on desk monitor`}
-                    />
-                  ))}
-                </div>
-              </div>
-              <div className="desk-monitor-screen__body">
-                <img
-                  src={currentMonitorSlide.image}
-                  alt=""
-                  width={320}
-                  height={320}
-                  loading="lazy"
-                  className="desk-monitor-screen__thumb"
-                />
-                <div className="desk-monitor-screen__copy">
-                  <span className="font-mono-meta desk-monitor-screen__eyebrow">
-                    {currentMonitorSlide.eyebrow}
-                  </span>
-                  <strong className="font-display desk-monitor-screen__title">
-                    {currentMonitorSlide.title}
-                  </strong>
-                  <p>{currentMonitorSlide.line}</p>
-                  <button
-                    type="button"
-                    tabIndex={focusedId === 'monitor' ? 0 : -1}
-                    className="desk-monitor-screen__cta font-mono-meta"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      navigate(currentMonitorSlide.route, { viewTransition: true });
-                    }}
-                  >
-                    <span>Open Case Study</span>
-                    <ChevronRight size={11} />
-                  </button>
-                </div>
-              </div>
-            </div>
+              className={`desk-monitor-spill ${focusedId === 'monitor' ? 'is-hovered' : ''}`}
+              aria-hidden="true"
+            />
+            <div
+              className={`desk-laptop-spill ${focusedId === 'laptop' ? 'is-hovered' : ''}`}
+              aria-hidden="true"
+            />
 
-            {/* Real HTML/CSS overlay: Diegetic Dev Laptop Screen inside angled bezel */}
-            <div
-              className={`desk-laptop-screen ${focusedId === 'laptop' ? 'is-awake' : ''}`}
-              aria-hidden={focusedId !== 'laptop'}
-            >
-              <img
-                src="/assets/projects/gullyverse/gullyverse-colony.webp"
-                alt=""
-                width={1400}
-                height={788}
-                loading="lazy"
-                className="desk-laptop-screen__img"
-              />
-              <div className="desk-laptop-screen__caption">
-                <span className="font-mono-meta">LABS // UNITY · PYTHON · MAS</span>
-                <strong>Experiments Lab &rarr;</strong>
-              </div>
-            </div>
+            {/* Real HTML/CSS overlay: Live Monitor Screen (Discover + Terminal + Taskbar) */}
+            <MonitorScreen isHovered={focusedId === 'monitor'} />
+
+            {/* Real HTML/CSS overlay: Perspective-matched Dev Laptop IDE */}
+            <LaptopScreen
+              stageSize={stageSize}
+              isHovered={focusedId === 'laptop'}
+              reducedMotion={isReduced}
+            />
 
             {/* Real ink sketch annotations that clarify on open notebook pages */}
             <div

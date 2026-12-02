@@ -26,6 +26,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1376 / 768;
+  container-type: inline-size;
   transition: transform 280ms ease-out;
   will-change: transform;
 }
@@ -241,191 +242,58 @@
   text-shadow: 0 0 12px rgba(213, 139, 67, 0.75);
 }
 
-/* LIVE Diegetic Monitor Display nested inside Main Monitor physical bezel */
-.desk-monitor-screen {
+/* Ambient light spill from active displays onto desk wall, mechanical keyboard & MacBook deck */
+.desk-monitor-spill {
   position: absolute;
-  left: 47.4%;
-  top: 34.4%;
-  width: 30.6%;
-  height: 29.6%;
-  z-index: 6;
-  padding: 0.55% 0.85% 0.65%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: radial-gradient(
-      circle at 80% 20%,
-      rgba(255, 23, 29, 0.18) 0%,
-      rgba(12, 14, 20, 0.94) 68%
+  left: 43%;
+  top: 32%;
+  width: 39%;
+  height: 50%;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(
+      ellipse 56% 32% at 48% 82%,
+      rgba(120, 175, 255, 0.14) 0%,
+      rgba(255, 92, 43, 0.08) 45%,
+      transparent 78%
     ),
-    rgba(10, 12, 16, 0.95);
-  border-radius: 3px;
-  opacity: 0;
-  transform: scale(0.985);
-  transition: opacity 220ms ease, transform 240ms var(--ease-snappy);
-  pointer-events: none;
-  overflow: hidden;
-  box-shadow: inset 0 0 26px rgba(255, 23, 29, 0.14);
+    radial-gradient(
+      ellipse 72% 62% at 48% 36%,
+      rgba(255, 110, 68, 0.08) 0%,
+      rgba(88, 148, 255, 0.06) 52%,
+      transparent 82%
+    );
+  opacity: 0.72;
+  transition: opacity 220ms ease;
 }
 
-.desk-monitor-screen.is-awake {
+.desk-monitor-spill.is-hovered {
   opacity: 1;
-  transform: scale(1);
 }
 
-.desk-monitor-screen__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid rgba(224, 221, 215, 0.1);
-  padding-bottom: 1.2%;
-  flex-shrink: 0;
-  font-size: clamp(0.36rem, 0.52vw, 0.52rem);
-  color: rgba(224, 221, 215, 0.65);
-}
-
-.desk-monitor-screen__dots {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  pointer-events: auto;
-}
-
-.desk-monitor-screen__dots button {
-  width: clamp(6px, 0.6vw, 8px);
-  height: clamp(6px, 0.6vw, 8px);
-  border-radius: 50%;
-  background: rgba(224, 221, 215, 0.25);
-  transition: background-color 160ms ease, transform 160ms ease;
-}
-
-.desk-monitor-screen__dots button.is-current,
-.desk-monitor-screen__dots button:hover {
-  background: var(--red-signal);
-  transform: scale(1.2);
-}
-
-.desk-monitor-screen__body {
-  display: grid;
-  grid-template-columns: 0.64fr 1fr;
-  gap: 3.5%;
-  align-items: stretch;
-  flex: 1;
-  min-height: 0;
-  padding-top: 1.5%;
-  overflow: hidden;
-}
-
-.desk-monitor-screen__thumb {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: cover;
-  object-position: top center;
-  border-radius: 4px;
-  border: 1px solid rgba(224, 221, 215, 0.14);
-}
-
-.desk-monitor-screen__copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 2.5%;
-  min-width: 0;
-  min-height: 0;
-}
-
-.desk-monitor-screen__eyebrow {
-  font-size: clamp(0.34rem, 0.46vw, 0.48rem);
-  color: var(--red-signal);
-}
-
-.desk-monitor-screen__title {
-  margin: 0;
-  font-size: clamp(0.68rem, 1.18vw, 1.16rem);
-  line-height: 0.94;
-  color: var(--ivory-warm);
-}
-
-.desk-monitor-screen__copy p {
-  margin: 0;
-  font-size: clamp(0.4rem, 0.58vw, 0.58rem);
-  line-height: 1.25;
-  color: rgba(224, 221, 215, 0.8);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-
-.desk-monitor-screen__cta {
-  pointer-events: auto;
-  margin-top: 1%;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  padding: 2% 4.5%;
-  border-radius: 4px;
-  background: rgba(255, 23, 29, 0.9);
-  color: #ffffff;
-  font-size: clamp(0.36rem, 0.48vw, 0.48rem);
-  transition: background-color 160ms ease;
-}
-
-.desk-monitor-screen__cta:hover {
-  background: var(--red-signal);
-}
-
-/* LIVE Diegetic Dev Laptop Screen stays foreground over Monitor bezel */
-.desk-laptop-screen {
+.desk-laptop-spill {
   position: absolute;
-  left: 69.0%;
-  top: 60.4%;
-  width: 17.5%;
-  height: 19.6%;
-  z-index: 7;
-  border-radius: 4px;
-  overflow: hidden;
-  transform: perspective(650px) rotateY(-5deg) rotateZ(2.2deg) scale(0.98);
-  opacity: 0;
+  left: 63%;
+  top: 73%;
+  width: 24%;
+  height: 18%;
+  z-index: 3;
   pointer-events: none;
-  background: #0d1017;
-  border: 1px solid rgba(213, 139, 67, 0.45);
-  transition: opacity 220ms ease, transform 240ms var(--ease-snappy);
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    ellipse 58% 64% at 54% 48%,
+    rgba(96, 165, 250, 0.18) 0%,
+    rgba(213, 139, 67, 0.08) 52%,
+    transparent 82%
+  );
+  opacity: 0.74;
+  transition: opacity 220ms ease;
 }
 
-.desk-laptop-screen.is-awake {
+.desk-laptop-spill.is-hovered {
   opacity: 1;
-  transform: perspective(650px) rotateY(-5deg) rotateZ(2.2deg) scale(1);
-}
-
-.desk-laptop-screen__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.55;
-}
-
-.desk-laptop-screen__caption {
-  position: absolute;
-  inset: 0;
-  padding: 8% 7%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  background: linear-gradient(to top, rgba(10, 12, 17, 0.94) 10%, transparent 80%);
-}
-
-.desk-laptop-screen__caption span {
-  font-size: clamp(0.32rem, 0.46vw, 0.46rem);
-  color: var(--amber-tungsten);
-}
-
-.desk-laptop-screen__caption strong {
-  font-family: var(--font-sans);
-  font-size: clamp(0.5rem, 0.78vw, 0.78rem);
-  color: #ffffff;
 }
 
 /* Handwritten Draft Notes visible on Open Cream Sketchbook Pages */
@@ -597,63 +465,75 @@
   color: #b91c1c;
 }
 
-/* Perspective bezel rim glow instead of debug red rectangles */
+/* Occlusion-matched bezel glow instead of raw bounding rectangles */
 .desk-monitor-shimmer {
   position: absolute;
-  left: 47.4%;
-  top: 33.8%;
-  width: 31%;
-  height: 31.2%;
+  left: 47.02%;
+  top: 33.85%;
+  width: 31.03%;
+  height: 32.17%;
   pointer-events: none;
-  z-index: 5;
+  z-index: 4;
   border-radius: 3px;
-  border: 1px solid transparent;
-  transition: box-shadow 220ms ease, border-color 220ms ease;
+  clip-path: polygon(
+    0.9% 0%,
+    100% 1.2%,
+    100% 82.6%,
+    77.8% 79.4%,
+    76.4% 80.2%,
+    75.6% 82.4%,
+    74.4% 91.5%,
+    73.9% 98.8%,
+    0% 93.1%
+  );
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: box-shadow 220ms ease;
 }
 
 .desk-monitor-shimmer.is-highlighted {
-  border-color: rgba(255, 23, 29, 0.58);
-  box-shadow: 0 0 28px rgba(255, 23, 29, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(255, 79, 31, 0.55), inset 0 0 24px rgba(255, 79, 31, 0.16);
 }
 
 .desk-laptop-shimmer {
   position: absolute;
-  left: 69.0%;
-  top: 60.2%;
-  width: 17.6%;
-  height: 19.8%;
+  left: 69.04%;
+  top: 60.29%;
+  width: 17.08%;
+  height: 21.88%;
   pointer-events: none;
   z-index: 5;
-  border-radius: 4px;
-  transform: perspective(650px) rotateY(-5deg) rotateZ(2.2deg);
-  border: 1px solid transparent;
-  transition: box-shadow 220ms ease, border-color 220ms ease;
+  background: radial-gradient(
+    ellipse 70% 70% at 50% 50%,
+    rgba(213, 139, 67, 0.14) 0%,
+    transparent 74%
+  );
+  opacity: 0;
+  transition: opacity 220ms ease;
 }
 
 .desk-laptop-shimmer.is-highlighted {
-  border-color: rgba(213, 139, 67, 0.72);
-  box-shadow: 0 0 22px rgba(213, 139, 67, 0.28);
+  opacity: 1;
 }
 
 /* Invisible click/hover hitboxes with subtle breathing corner pip (ZERO red bounding rectangles) */
 .workspace-hotspot {
   position: absolute;
-  z-index: 4;
+  z-index: 6;
   padding: 0;
   border-radius: 10px;
 }
 
 /* Foreground MacBook always takes hover precedence over background monitor corner */
 .workspace-hotspot--laptop {
-  z-index: 5;
+  z-index: 7;
 }
 
 .workspace-hotspot.is-active {
-  z-index: 5;
+  z-index: 7;
 }
 
 .workspace-hotspot--laptop.is-active {
-  z-index: 6;
+  z-index: 8;
 }
 
 .workspace-hotspot__pip {
@@ -671,53 +551,21 @@
 }
 
 .workspace-hotspot--monitor .workspace-hotspot__pip,
-.workspace-hotspot--laptop.is-active .workspace-hotspot__pip {
+.workspace-hotspot--laptop .workspace-hotspot__pip {
   display: none;
-}
-
-.workspace-section.has-monitor-cue .workspace-hotspot--monitor .workspace-hotspot__pip {
-  display: block;
-  left: 16px;
-  top: 16px;
-  opacity: 0;
-  background: var(--amber-tungsten);
-  animation: monitorDiscoverPip 2.6s var(--ease-cinema) 1 both;
 }
 
 .workspace-section.has-monitor-cue .desk-monitor-shimmer {
   animation: monitorDiscoverBorder 2.6s var(--ease-cinema) 1 both;
 }
 
-@keyframes monitorDiscoverPip {
-  0% {
-    opacity: 0;
-    transform: scale(0.75);
-  }
-  25% {
-    opacity: 1;
-    transform: scale(1.35);
-    box-shadow: 0 0 0 8px rgba(213, 139, 67, 0.28), 0 0 18px rgba(255, 23, 29, 0.55);
-  }
-  60% {
-    opacity: 0.9;
-    transform: scale(1.05);
-    box-shadow: 0 0 0 4px rgba(213, 139, 67, 0.14);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-}
-
 @keyframes monitorDiscoverBorder {
   0%,
   100% {
-    border-color: transparent;
-    box-shadow: none;
+    box-shadow: inset 0 0 0 1px transparent;
   }
   32% {
-    border-color: rgba(213, 139, 67, 0.62);
-    box-shadow: 0 0 26px rgba(213, 139, 67, 0.24);
+    box-shadow: inset 0 0 0 1px rgba(213, 139, 67, 0.52), inset 0 0 22px rgba(213, 139, 67, 0.22);
   }
 }
 
@@ -1065,6 +913,8 @@
   .desk-notebook-ink,
   .desk-monitor-screen,
   .desk-laptop-screen,
+  .desk-monitor-spill,
+  .desk-laptop-spill,
   .desk-lamp-switch,
   .desk-mug-mark,
   .workspace-station-strip {

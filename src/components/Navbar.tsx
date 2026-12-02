@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { FileDown, Menu, X } from 'lucide-react';
 import { IDENTITY } from '../data/portfolio';
+import { formatISTTime } from '../lib/formatIst';
 import './Navbar.css';
 
 const NAV_ITEMS = [
@@ -11,20 +12,6 @@ const NAV_ITEMS = [
   { label: 'Research', to: '/research' },
   { label: 'About', to: '/about' },
 ];
-
-function formatISTTime(): string {
-  try {
-    const formatted = new Intl.DateTimeFormat('en-IN', {
-      timeZone: 'Asia/Kolkata',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    }).format(new Date());
-    return `${formatted} IST`;
-  } catch {
-    return 'IST';
-  }
-}
 
 export function Navbar() {
   const [istTime, setIstTime] = useState<string>(formatISTTime);
