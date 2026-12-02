@@ -1,6 +1,7 @@
 .hero-screen {
   --hero-px: 0;
   --hero-py: 0;
+  --exposure: 1;
   position: relative;
   min-height: 100svh;
   padding-top: var(--nav-height);
@@ -17,6 +18,36 @@
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
+  opacity: calc(0.14 + 0.86 * var(--exposure));
+}
+
+/* Shared lamp mood adaptation synced from <html data-lamp="..."> */
+:root[data-lamp='night'] .hero-cyclorama-wash,
+:root[data-lamp='night'] .hero-key-cone {
+  filter: brightness(0.76);
+}
+
+:root[data-lamp='bright'] .hero-cyclorama-wash,
+:root[data-lamp='bright'] .hero-key-cone {
+  filter: brightness(1.14);
+}
+
+.hero-screen.is-waiting .hero-portrait-wrap,
+.hero-screen.is-revealing .hero-portrait-wrap {
+  opacity: var(--exposure);
+}
+
+.hero-screen.is-waiting .hero-title-inner,
+.hero-screen.is-revealing .hero-title-inner {
+  opacity: var(--exposure);
+}
+
+.hero-screen.is-waiting .hero-reveal-item {
+  opacity: 0.34;
+}
+
+.hero-screen.is-waiting .hero-scribble {
+  opacity: 0.14;
 }
 
 /* Layer 1: Deep obsidian darkroom studio ground with muted shadow falloff */
@@ -356,6 +387,53 @@
   color: rgba(232, 229, 223, 0.76);
 }
 
+.hero-lights-prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 4.1rem;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.52rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(213, 139, 67, 0.42);
+  background: rgba(11, 12, 16, 0.84);
+  backdrop-filter: blur(8px);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: var(--ivory-warm);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  transition: border-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-snappy);
+}
+
+.hero-lights-prompt:hover {
+  border-color: var(--amber-tungsten);
+  transform: translateX(-50%) translateY(-1px);
+}
+
+.hero-lights-prompt__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber-tungsten);
+  box-shadow: 0 0 12px rgba(213, 139, 67, 0.9);
+  animation: lightsDotPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes lightsDotPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
 .hero-scroll-cue {
   position: absolute;
   bottom: 0.85rem;
@@ -434,12 +512,22 @@
     height: 32px;
   }
 
+  .hero-lights-prompt {
+    bottom: 1.1rem;
+    font-size: 0.62rem;
+    padding: 0.44rem 0.85rem;
+  }
+
   .hero-scroll-cue {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-lights-prompt {
+    display: none;
+  }
+
   .hero-key-cone {
     animation: none;
     transform: rotate(-16deg);

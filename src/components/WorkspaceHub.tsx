@@ -2,13 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Check, ChevronRight, LampDesk, Volume2, VolumeX } from 'lucide-react';
 import { WORKSPACE_HOTSPOTS, WORKSPACE_PINBOARD, type WorkspaceHotspot } from '../data/portfolio';
+import { useLamp } from '../lib/lampContext';
 import { useLenis } from '../lib/useLenis';
 import { RainCanvas } from './RainCanvas';
 import './WorkspaceHub.css';
 
 const BOOK_SPINES = ['AI Systems', 'Product Eng', 'Open Source'];
-
-type LampMode = 'warm' | 'bright' | 'night';
 
 const MONITOR_SLIDES = [
   {
@@ -121,13 +120,13 @@ const HOTSPOT_DETAILS: Record<
 
 export function WorkspaceHub() {
   const navigate = useNavigate();
+  const { lampMode, cycleLampMode: cycleSharedLampMode } = useLamp();
   const { scrollTo, reducedMotion: contextReduced } = useLenis();
   const stageRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [monitorSlideIdx, setMonitorSlideIdx] = useState(0);
-  const [lampMode, setLampMode] = useState<LampMode>('warm');
   const [rainAudioOn, setRainAudioOn] = useState(false);
   const [cursorNorm, setCursorNorm] = useState({ x: 0.5, y: 0.5, px: 0, py: 0 });
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -179,7 +178,7 @@ export function WorkspaceHub() {
 
   const cycleLampMode = () => {
     playLampClick();
-    setLampMode((prev) => (prev === 'warm' ? 'bright' : prev === 'bright' ? 'night' : 'warm'));
+    cycleSharedLampMode();
   };
 
   const toggleAmbientRain = () => {

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-router-dom';
 import { LenisProvider } from './lib/useLenis';
+import { LampProvider } from './lib/lampContext';
 import { Navbar } from './components/Navbar';
 import { HomePage } from './pages/HomePage';
 
@@ -22,34 +23,36 @@ const AboutPage = lazy(() =>
 
 function RootLayout() {
   return (
-    <LenisProvider>
-      <a className="skip-link" href="#main-content">
-        Skip to content
-      </a>
-      <div className="film-grain" aria-hidden="true" />
-      <Navbar />
-      <div id="main-content">
-        <Suspense
-          fallback={
-            <div
-              style={{
-                minHeight: '100vh',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.78rem',
-                color: 'var(--ivory-muted)',
-              }}
-            >
-              Loading view…
-            </div>
-          }
-        >
-          <Outlet />
-        </Suspense>
-      </div>
-    </LenisProvider>
+    <LampProvider>
+      <LenisProvider>
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
+        <div className="film-grain" aria-hidden="true" />
+        <Navbar />
+        <div id="main-content">
+          <Suspense
+            fallback={
+              <div
+                style={{
+                  minHeight: '100vh',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.78rem',
+                  color: 'var(--ivory-muted)',
+                }}
+              >
+                Loading view…
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
+        </div>
+      </LenisProvider>
+    </LampProvider>
   );
 }
 
