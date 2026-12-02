@@ -22,9 +22,9 @@ import './WorkspaceHub.css';
 type SeatPosture = 'dual' | 'monitor' | 'laptop';
 
 const SEAT_CAMERAS: Record<SeatPosture, { px: number; py: number; scale: number }> = {
-  dual: { px: 66.5, py: 58.2, scale: 1.68 },
-  monitor: { px: 65.2, py: 56.8, scale: 1.72 },
-  laptop: { px: 68.0, py: 60.2, scale: 1.76 },
+  dual: { px: 64.5, py: 57.5, scale: 1.36 },
+  monitor: { px: 63.2, py: 55.6, scale: 1.42 },
+  laptop: { px: 67.5, py: 59.5, scale: 1.44 },
 };
 
 const BOOK_SPINES = ['AI Systems', 'Product Eng', 'Open Source'];
@@ -164,34 +164,15 @@ export function WorkspaceHub() {
         setActiveControl(target);
         setPinnedId(target);
       }
+      if (scrollStopTimerRef.current) {
+        window.clearTimeout(scrollStopTimerRef.current);
+        scrollStopTimerRef.current = 0;
+      }
+      lenis?.stop();
       setSeatPosture(target);
       document.documentElement.classList.add('is-desk-seated');
-
-      if (!wasSeatedRef.current && stageRef.current) {
-        const rect = stageRef.current.getBoundingClientRect();
-        const idealY = Math.max(
-          0,
-          window.scrollY + rect.top - Math.max(0, (window.innerHeight - rect.height) / 2)
-        );
-        if (scrollStopTimerRef.current) window.clearTimeout(scrollStopTimerRef.current);
-
-        if (Math.abs(idealY - window.scrollY) > 6) {
-          if (lenis && !isReduced) {
-            lenis.start();
-            lenis.scrollTo(idealY, { duration: 0.45, lock: true });
-            scrollStopTimerRef.current = window.setTimeout(() => {
-              lenis.stop();
-            }, 480);
-          } else {
-            window.scrollTo({ top: idealY, behavior: 'auto' });
-            lenis?.stop();
-          }
-        } else {
-          lenis?.stop();
-        }
-      }
     },
-    [isDesktop, isEmbedded, isReduced, lenis]
+    [isDesktop, isEmbedded, lenis]
   );
 
   useEffect(() => {
@@ -248,9 +229,9 @@ export function WorkspaceHub() {
           cameraTlRef.current = gsap
             .timeline()
             .to(el, {
-              yPercent: -2.2,
-              scale: 1.24,
-              duration: 0.24,
+              yPercent: -1.4,
+              scale: 1.16,
+              duration: 0.2,
               ease: 'power2.in',
             })
             .to(el, {
@@ -260,7 +241,7 @@ export function WorkspaceHub() {
               yPercent: 0,
               scale: 1.024,
               rotateZ: 0,
-              duration: 0.36,
+              duration: 0.34,
               ease: 'power3.out',
               clearProps: 'willChange',
             });
@@ -288,7 +269,6 @@ export function WorkspaceHub() {
     }
 
     if (wasSeatedRef.current) {
-      // Smooth glance transition in chair between Both / Monitor / Laptop
       cameraTlRef.current = gsap.to(el, {
         x: 0,
         y: 0,
@@ -297,42 +277,33 @@ export function WorkspaceHub() {
         scale: cam.scale,
         rotateZ: 0,
         transformOrigin: '50% 50%',
-        duration: 0.56,
-        ease: 'power3.inOut',
+        duration: 0.48,
+        ease: 'power2.inOut',
         clearProps: 'willChange',
       });
     } else {
       wasSeatedRef.current = true;
       gsap.set(el, { transformOrigin: '50% 50%', willChange: 'transform' });
-      // Multi-beat walk up + hydraulic chair descent & cushion settle
-      const stepScale = 1.36;
-      const dipScale = cam.scale + 0.045;
+      // Smooth single-fluid sit down: approach desk -> soft chair drop & cushion settle (zero jitter)
+      const stepScale = 1.22;
       cameraTlRef.current = gsap
         .timeline()
         .to(el, {
           x: 0,
           y: 0,
           xPercent: stepScale * (50 - cam.px),
-          yPercent: stepScale * (50 - (cam.py - 7.5)),
+          yPercent: stepScale * (50 - (cam.py - 4.2)),
           scale: stepScale,
-          rotateZ: seatPosture === 'laptop' ? -0.45 : 0.45,
-          duration: 0.38,
-          ease: 'power2.inOut',
-        })
-        .to(el, {
-          xPercent: dipScale * (50 - cam.px),
-          yPercent: dipScale * (50 - (cam.py + 2.4)),
-          scale: dipScale,
           rotateZ: 0,
-          duration: 0.4,
-          ease: 'power2.in',
+          duration: 0.34,
+          ease: 'power2.out',
         })
         .to(el, {
           xPercent: targetX,
           yPercent: targetY,
           scale: cam.scale,
           rotateZ: 0,
-          duration: 0.32,
+          duration: 0.54,
           ease: 'power3.out',
           clearProps: 'willChange',
         });
@@ -577,7 +548,7 @@ export function WorkspaceHub() {
 
             {/* Animated falling rain masked inside the left rainy city window panes */}
             <RainCanvas
-              active={!reducedMotion}
+              active={!reducedMotion && !isSeated}
               intense={rainAudioOn}
               className="workspace-rain-layer"
             />

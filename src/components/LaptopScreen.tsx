@@ -18,10 +18,10 @@ interface LaptopScreenProps {
  * tucked cleanly inside the dark MacBook glass perimeter (TL 979,464 -> TR 1182,481 -> BR 1164,628 -> BL 951,612).
  */
 const LAPTOP_QUAD_FRAC: readonly [Point2D, Point2D, Point2D, Point2D] = [
-  { x: 979 / 1376, y: 464 / 768 },
-  { x: 1182 / 1376, y: 481 / 768 },
-  { x: 1164 / 1376, y: 628 / 768 },
-  { x: 951 / 1376, y: 612 / 768 },
+  { x: 978 / 1376, y: 463 / 768 },
+  { x: 1184 / 1376, y: 480 / 768 },
+  { x: 1166 / 1376, y: 630 / 768 },
+  { x: 950 / 1376, y: 613 / 768 },
 ];
 
 const LAPTOP_PRESETS: readonly BrowserTabPreset[] = [
@@ -89,7 +89,7 @@ export function LaptopScreen({
         <ScreenBrowser
           variant="laptop"
           presets={LAPTOP_PRESETS}
-          virtualWidth={780}
+          virtualWidth={920}
           isInteracting={isInteracting}
           isSeated={isSeated}
           onActivate={onActivate}

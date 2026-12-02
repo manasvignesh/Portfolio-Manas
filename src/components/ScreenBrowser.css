@@ -9,13 +9,12 @@
   color: #e8eaed;
   font-family: var(--font-sans);
   overflow: hidden;
-  border-radius: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 0;
+  border: 0;
 }
 
 .sb-shell.is-interacting {
-  border-color: rgba(213, 139, 67, 0.65);
-  box-shadow: 0 0 0 1px rgba(213, 139, 67, 0.28);
+  box-shadow: none;
 }
 
 /* Chrome dark material palette (#1b1d23 tab bar -> #292c34 toolbar -> #14161b omnibox) */
@@ -383,6 +382,7 @@
   border: 0;
   transform-origin: 0 0;
   background: #0c0e14;
+  color-scheme: dark;
 }
 
 /* Chrome New Tab Speed Dial inside either screen */

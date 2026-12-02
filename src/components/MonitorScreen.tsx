@@ -64,7 +64,7 @@ export function MonitorScreen({
           <ScreenBrowser
             variant="monitor"
             presets={MONITOR_PRESETS}
-            virtualWidth={1120}
+            virtualWidth={1320}
             isInteracting={isInteracting}
             isSeated={isSeated}
             onActivate={onActivate}
