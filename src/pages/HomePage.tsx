@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useLenis } from '../lib/useLenis';
 import { Hero } from '../components/Hero';
 import { WorkspaceHub } from '../components/WorkspaceHub';
 import { BreakpointShowcase } from '../components/BreakpointShowcase';
@@ -14,6 +15,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function HomePage() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollTo, reducedMotion } = useLenis();
 
   useEffect(() => {
     document.title = 'AFTER HOURS — Y. Manas Vignesh Varma';
@@ -66,11 +68,7 @@ export function HomePage() {
   }, []);
 
   const scrollToWorkspace = () => {
-    const target = document.getElementById('workspace');
-    if (!target) return;
-    target.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-    });
+    scrollTo('#workspace', { immediate: reducedMotion });
   };
 
   return (

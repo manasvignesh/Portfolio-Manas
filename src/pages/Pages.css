@@ -16,7 +16,9 @@
 }
 
 .subpage-title span {
-  color: var(--red-signal);
+  color: var(--amber-tungsten);
+  text-transform: none;
+  font-size: 1.06em;
 }
 
 .subpage-lead {
@@ -195,7 +197,7 @@
   font-size: 0.78rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--red-signal);
+  color: var(--amber-tungsten);
 }
 
 .case-block p {

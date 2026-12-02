@@ -27,7 +27,7 @@ export function ExperimentsLabSection({
           <div>
             <p className="section-eyebrow font-mono-meta">ACTIVE LABORATORY · ONGOING BUILDS</p>
             <HeadingTag id="experiments-heading" className="section-heading-lg font-display">
-              EXPERIMENTS &amp; <span>CURRENT WORK</span>
+              EXPERIMENTS &amp; <span className="font-serif-accent">current work</span>
             </HeadingTag>
             <p className="section-lead">
               Curiosity-driven engineering in progress — game worlds, quantitative strategy audits,
@@ -36,7 +36,7 @@ export function ExperimentsLabSection({
           </div>
 
           {compact && (
-            <Link to="/experiments" className="btn-outline-red">
+            <Link to="/experiments" viewTransition className="btn-outline-red">
               <span>Full Lab Log</span>
               <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
@@ -51,7 +51,7 @@ export function ExperimentsLabSection({
                 src={gully.screenshot}
                 alt="GullyVerse Shanti Nagar neighbourhood prototype screenshot"
                 width={700}
-                height={438}
+                height={394}
                 loading="lazy"
               />
             )}

@@ -24,7 +24,7 @@ export function ResearchOpenSourceSection({
           <div>
             <p className="section-eyebrow font-mono-meta">RESEARCH &amp; OPEN SOURCE</p>
             <HeadingTag id="research-heading" className="section-heading-lg font-display">
-              THINKING IN <span>SYSTEMS</span>
+              THINKING IN <span className="font-serif-accent">systems</span>
             </HeadingTag>
             <p className="section-lead">
               How I investigate prior art, contribute to public tooling, and evaluate ideas before
@@ -33,7 +33,7 @@ export function ResearchOpenSourceSection({
           </div>
 
           {compact && (
-            <Link to="/research" className="btn-ghost">
+            <Link to="/research" viewTransition className="btn-ghost">
               <span>All Engineering Notes</span>
               <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
@@ -59,7 +59,7 @@ export function ResearchOpenSourceSection({
               <div className="research-entry__links">
                 {entry.links.map((link) =>
                   link.href.startsWith('/') ? (
-                    <Link key={link.href} to={link.href} className="case-study-link">
+                    <Link key={link.href} to={link.href} viewTransition className="case-study-link">
                       <span>{link.label}</span>
                       <ArrowUpRight size={14} aria-hidden="true" />
                     </Link>

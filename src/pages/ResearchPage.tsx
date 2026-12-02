@@ -6,7 +6,6 @@ import './Pages.css';
 export function ResearchPage() {
   useEffect(() => {
     document.title = 'Research & Open Source — AFTER HOURS | Y. Manas Vignesh Varma';
-    window.scrollTo(0, 0);
   }, []);
 
   return (

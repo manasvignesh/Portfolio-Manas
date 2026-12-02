@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useViewTransitionState } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Compass, Film, Newspaper, Users } from 'lucide-react';
 import { FEATURED_BREAKPOINT } from '../data/portfolio';
 import './BreakpointShowcase.css';
@@ -15,6 +15,7 @@ const SCREEN_TABS = [
 
 export function BreakpointShowcase() {
   const [activeScreen, setActiveScreen] = useState(0);
+  const isTransitioningToCase = useViewTransitionState('/work/breakpoint');
   const currentShot = FEATURED_BREAKPOINT.screenshots[activeScreen] ?? FEATURED_BREAKPOINT.screenshots[0];
   const secondaryIndex = (activeScreen + 2) % FEATURED_BREAKPOINT.screenshots.length;
   const secondaryShot = FEATURED_BREAKPOINT.screenshots[secondaryIndex];
@@ -33,12 +34,16 @@ export function BreakpointShowcase() {
       <div className="container breakpoint-grid">
         {/* Left Editorial Column matching Screen 04 Reference */}
         <div className="breakpoint-copy">
-          <Link to="/work" className="section-back-crumb">
+          <Link to="/work" viewTransition className="section-back-crumb">
             <ArrowLeft size={14} aria-hidden="true" />
             <span>Projects · 01 / Flagship Mobile Release</span>
           </Link>
 
-          <h2 id="breakpoint-heading" className="breakpoint-title font-display">
+          <h2
+            id="breakpoint-heading"
+            className="breakpoint-title font-display"
+            style={isTransitioningToCase ? { viewTransitionName: 'project-title-breakpoint' } : undefined}
+          >
             BREAKPOINT
           </h2>
 
@@ -109,7 +114,7 @@ export function BreakpointShowcase() {
               ))}
             </ul>
 
-            <Link to="/work/breakpoint" className="case-study-link">
+            <Link to="/work/breakpoint" viewTransition className="case-study-link">
               <span>Read full case study</span>
               <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
@@ -142,6 +147,7 @@ export function BreakpointShowcase() {
                   src={currentShot.src}
                   alt={currentShot.alt}
                   className="phone-frame__screen"
+                  style={isTransitioningToCase ? { viewTransitionName: 'project-media-breakpoint' } : undefined}
                   loading="lazy"
                   width={400}
                   height={840}

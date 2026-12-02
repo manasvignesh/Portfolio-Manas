@@ -5,6 +5,8 @@
   padding-block: clamp(4.5rem, 8vw, 7rem);
   background: var(--bg-midnight);
   border-top: 1px solid rgba(224, 221, 215, 0.06);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 .research-section {
@@ -34,7 +36,9 @@
 }
 
 .section-heading-lg span {
-  color: var(--red-signal);
+  color: var(--amber-tungsten);
+  text-transform: none;
+  font-size: 1.06em;
 }
 
 .section-lead {
@@ -210,7 +214,7 @@
   margin: 0 0 0.5rem;
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  color: var(--red-signal);
+  color: var(--amber-tungsten);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -255,6 +259,8 @@
   background: var(--bg-midnight);
   border-top: 1px solid rgba(224, 221, 215, 0.06);
   overflow: hidden;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
 }
 
 .about-window-backdrop {
@@ -301,9 +307,12 @@
   color: var(--ivory-warm);
 }
 
-.about-headline__red {
+.about-headline__accent {
   display: block;
-  color: var(--red-signal);
+  color: var(--amber-tungsten);
+  text-transform: none;
+  font-size: 1.08em;
+  line-height: 0.94;
 }
 
 .about-bio {
@@ -378,9 +387,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--red-signal);
-  background: rgba(255, 23, 29, 0.1);
-  border: 1px solid rgba(255, 23, 29, 0.25);
+  color: var(--amber-tungsten);
+  background: rgba(213, 139, 67, 0.1);
+  border: 1px solid rgba(213, 139, 67, 0.25);
 }
 
 .beyond-item__text strong {
@@ -432,6 +441,8 @@
   padding-block: clamp(4.5rem, 8vw, 7rem) clamp(2.5rem, 4vw, 3.5rem);
   background: linear-gradient(to bottom, #0e1017 0%, #090a0e 100%);
   border-top: 1px solid rgba(224, 221, 215, 0.08);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
 }
 
 .closing-card {
@@ -452,7 +463,9 @@
 }
 
 .closing-headline span {
-  color: var(--red-signal);
+  color: var(--amber-tungsten);
+  text-transform: none;
+  font-size: 1.06em;
 }
 
 .closing-copy {

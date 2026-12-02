@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Check, ChevronRight, LampDesk, Volume2, VolumeX } from 'lucide-react';
 import { WORKSPACE_HOTSPOTS, WORKSPACE_PINBOARD, type WorkspaceHotspot } from '../data/portfolio';
+import { useLenis } from '../lib/useLenis';
 import { RainCanvas } from './RainCanvas';
 import './WorkspaceHub.css';
 
@@ -120,6 +121,7 @@ const HOTSPOT_DETAILS: Record<
 
 export function WorkspaceHub() {
   const navigate = useNavigate();
+  const { scrollTo, reducedMotion: contextReduced } = useLenis();
   const stageRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -129,6 +131,8 @@ export function WorkspaceHub() {
   const [rainAudioOn, setRainAudioOn] = useState(false);
   const [cursorNorm, setCursorNorm] = useState({ x: 0.5, y: 0.5, px: 0, py: 0 });
   const [reducedMotion, setReducedMotion] = useState(false);
+
+  const isReduced = reducedMotion || contextReduced;
 
   const focusedId = activeId ?? pinnedId;
 
@@ -251,18 +255,18 @@ export function WorkspaceHub() {
     if (spot.id === 'controller') {
       const penSection = document.getElementById('pen-fight');
       if (penSection) {
-        penSection.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+        scrollTo(penSection, { immediate: isReduced });
         return;
       }
     }
     if (spot.targetHash && spot.targetRoute === '/') {
-      const target = document.querySelector(spot.targetHash);
+      const target = document.querySelector<HTMLElement>(spot.targetHash);
       if (target) {
-        target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+        scrollTo(target, { immediate: isReduced });
         return;
       }
     }
-    navigate(spot.targetRoute);
+    navigate(spot.targetRoute, { viewTransition: true });
   };
 
   const activeSpot = WORKSPACE_HOTSPOTS.find((h) => h.id === focusedId) ?? null;
@@ -375,6 +379,9 @@ export function WorkspaceHub() {
                 <img
                   src={currentMonitorSlide.image}
                   alt=""
+                  width={320}
+                  height={320}
+                  loading="lazy"
                   className="desk-monitor-screen__thumb"
                 />
                 <div className="desk-monitor-screen__copy">
@@ -391,7 +398,7 @@ export function WorkspaceHub() {
                     className="desk-monitor-screen__cta font-mono-meta"
                     onClick={(e) => {
                       e.stopPropagation();
-                      navigate(currentMonitorSlide.route);
+                      navigate(currentMonitorSlide.route, { viewTransition: true });
                     }}
                   >
                     <span>Open Case Study</span>
@@ -409,6 +416,9 @@ export function WorkspaceHub() {
               <img
                 src="/assets/projects/gullyverse/gullyverse-colony.webp"
                 alt=""
+                width={1400}
+                height={788}
+                loading="lazy"
                 className="desk-laptop-screen__img"
               />
               <div className="desk-laptop-screen__caption">
@@ -447,10 +457,10 @@ export function WorkspaceHub() {
                 style={pol.style}
                 aria-label={`Pinboard snapshot: ${pol.label}`}
                 onMouseEnter={() => setActiveId('pinboard')}
-                onClick={() => navigate(pol.route)}
+                onClick={() => navigate(pol.route, { viewTransition: true })}
                 title={`Open ${pol.label}`}
               >
-                <img src={pol.image} alt="" loading="lazy" />
+                <img src={pol.image} alt="" width={180} height={180} loading="lazy" />
               </button>
             ))}
 
@@ -466,7 +476,7 @@ export function WorkspaceHub() {
                       type="button"
                       className="desk-pinboard-note__btn"
                       onMouseEnter={() => setActiveId('pinboard')}
-                      onClick={() => navigate(item.route)}
+                      onClick={() => navigate(item.route, { viewTransition: true })}
                       title={`Jump to ${item.label}`}
                     >
                       <span className="desk-pinboard-note__box" aria-hidden="true">
@@ -534,14 +544,21 @@ export function WorkspaceHub() {
             <p className="workspace-eyebrow font-mono-meta">THE WORKSPACE</p>
             <h2 id="workspace-hub-heading" className="workspace-title font-display">
               <span className="workspace-title__ivory">PROJECTS</span>{' '}
-              <span className="workspace-title__red">HUB</span>
+              <span className="workspace-title__accent font-serif-accent">hub</span>
             </h2>
             <p className="workspace-desc">
               A look at the things I&apos;ve built — products, games, tools and experiments.
             </p>
 
             <div className="workspace-cta-row">
-              <a href="#breakpoint" className="btn-outline-red">
+              <a
+                href="#breakpoint"
+                className="btn-outline-red"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollTo('#breakpoint', { immediate: isReduced });
+                }}
+              >
                 <span>Explore Projects</span>
                 <ArrowUpRight size={16} aria-hidden="true" />
               </a>
@@ -597,7 +614,14 @@ export function WorkspaceHub() {
             <div className="workspace-inspector" aria-live="polite">
               {activeSpot && activeDetail ? (
                 <div className="workspace-dock-preview">
-                  <img src={activeDetail.preview} alt="" className="workspace-dock-preview__img" />
+                  <img
+                    src={activeDetail.preview}
+                    alt=""
+                    width={76}
+                    height={54}
+                    loading="lazy"
+                    className="workspace-dock-preview__img"
+                  />
                   <div className="workspace-dock-preview__body">
                     <span className="font-mono-meta workspace-dock-preview__eye">
                       {activeDetail.eyebrow}

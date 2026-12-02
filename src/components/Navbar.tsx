@@ -51,7 +51,7 @@ export function Navbar() {
   return (
     <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="site-header__inner">
-        <Link className="brand-wordmark" to="/" aria-label="Manas Vignesh Varma — Home">
+        <Link className="brand-wordmark" to="/" viewTransition aria-label="Manas Vignesh Varma — Home">
           <span className="brand-wordmark__glyph" aria-hidden="true">
             &lt;/&gt;
           </span>
@@ -69,6 +69,7 @@ export function Navbar() {
                 key={item.to}
                 to={item.to}
                 end={item.to === '/'}
+                viewTransition
                 className={({ isActive }) =>
                   `nav-links__item ${isActive || isProjectsMatch ? 'is-active' : ''}`
                 }
@@ -117,6 +118,7 @@ export function Navbar() {
                 key={item.to}
                 to={item.to}
                 end={item.to === '/'}
+                viewTransition
                 className={({ isActive }) =>
                   `mobile-drawer__link ${isActive ? 'is-active' : ''}`
                 }

@@ -264,7 +264,7 @@ export function PenFlickDemo() {
   };
 
   return (
-    <div className="pen-flick-demo">
+    <div className="pen-flick-demo" data-lenis-prevent>
       <div className="pen-flick-demo__bar">
         <span className="font-mono-meta pen-flick-demo__tag">
           Interactive Desk Sandbox · Wins {wins} · Shots {shots}

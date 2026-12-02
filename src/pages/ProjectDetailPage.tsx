@@ -23,7 +23,6 @@ export function ProjectDetailPage() {
   const project = index >= 0 ? ALL_CASES[index] : undefined;
 
   useEffect(() => {
-    window.scrollTo(0, 0);
     if (project) {
       document.title = `${project.title} — Case Study | AFTER HOURS`;
     } else {
@@ -36,13 +35,13 @@ export function ProjectDetailPage() {
       <main className="subpage-main">
         <div className="container" style={{ paddingBlock: '5rem' }}>
           <h1 className="subpage-title font-display">
-            PROJECT <span>NOT FOUND</span>
+            PROJECT <span className="font-serif-accent">not found</span>
           </h1>
           <p className="subpage-lead">
             That case study link does not match a published project in this portfolio.
           </p>
           <div style={{ marginTop: '2rem' }}>
-            <Link to="/work" className="btn-primary">
+            <Link to="/work" viewTransition className="btn-primary">
               <ArrowLeft size={16} aria-hidden="true" />
               <span>Browse All Projects</span>
             </Link>
@@ -54,13 +53,14 @@ export function ProjectDetailPage() {
 
   const prev = index > 0 ? ALL_CASES[index - 1] : null;
   const next = index < ALL_CASES.length - 1 ? ALL_CASES[index + 1] : null;
+  const isLive = project.status === 'Live on Google Play';
 
   return (
     <>
       <main className="subpage-main">
         <div className="container">
           <header className="case-hero">
-            <Link to="/work" className="section-back-crumb">
+            <Link to="/work" viewTransition className="section-back-crumb">
               <ArrowLeft size={14} aria-hidden="true" />
               <span>Back to Work Archive</span>
             </Link>
@@ -68,12 +68,19 @@ export function ProjectDetailPage() {
             <div className="case-header-row">
               <div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', alignItems: 'center' }}>
-                  <span className="status-chip status-chip--amber">{project.status}</span>
+                  <span className={`status-chip ${isLive ? 'status-chip--live' : 'status-chip--amber'}`}>
+                    {project.status}
+                  </span>
                   <span className="font-mono-meta" style={{ fontSize: '0.7rem', color: 'var(--ivory-subtle)' }}>
                     {project.category}
                   </span>
                 </div>
-                <h1 className="case-title font-display">{project.title}</h1>
+                <h1
+                  className="case-title font-display"
+                  style={{ viewTransitionName: `project-title-${project.slug}` }}
+                >
+                  {project.title}
+                </h1>
                 <p className="case-subtitle">{project.subtitle}</p>
               </div>
 
@@ -183,11 +190,16 @@ export function ProjectDetailPage() {
 
               <div className="case-media-grid">
                 {project.video && (
-                  <figure className="case-media-card">
+                  <figure
+                    className="case-media-card"
+                    style={{ viewTransitionName: `project-media-${project.slug}` }}
+                  >
                     <video
                       controls
                       playsInline
-                      preload="metadata"
+                      preload="none"
+                      width={640}
+                      height={420}
                       poster={project.video.poster}
                     >
                       {project.video.webm && <source src={project.video.webm} type="video/webm" />}
@@ -197,9 +209,17 @@ export function ProjectDetailPage() {
                   </figure>
                 )}
 
-                {project.screenshots.map((shot) => (
-                  <figure key={shot.src} className="case-media-card">
-                    <img src={shot.src} alt={shot.alt} loading="lazy" />
+                {project.screenshots.map((shot, idx) => (
+                  <figure
+                    key={shot.src}
+                    className="case-media-card"
+                    style={
+                      !project.video && idx === 0
+                        ? { viewTransitionName: `project-media-${project.slug}` }
+                        : undefined
+                    }
+                  >
+                    <img src={shot.src} alt={shot.alt} width={800} height={600} loading="lazy" />
                     <figcaption>{shot.caption}</figcaption>
                   </figure>
                 ))}
@@ -209,7 +229,7 @@ export function ProjectDetailPage() {
 
           <nav className="case-pager" aria-label="Project navigation">
             {prev ? (
-              <Link to={`/work/${prev.slug}`} className="btn-ghost">
+              <Link to={`/work/${prev.slug}`} viewTransition className="btn-ghost">
                 <ArrowLeft size={16} aria-hidden="true" />
                 <span>Previous: {prev.title}</span>
               </Link>
@@ -218,12 +238,12 @@ export function ProjectDetailPage() {
             )}
 
             {next ? (
-              <Link to={`/work/${next.slug}`} className="btn-primary">
+              <Link to={`/work/${next.slug}`} viewTransition className="btn-primary">
                 <span>Next: {next.title}</span>
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
             ) : (
-              <Link to="/work" className="btn-primary">
+              <Link to="/work" viewTransition className="btn-primary">
                 <span>All Projects</span>
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>

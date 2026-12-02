@@ -141,7 +141,7 @@ export function Hero({ onExploreWork }: HeroProps) {
                 <span>Explore My Work</span>
                 <ArrowUpRight size={17} aria-hidden="true" />
               </a>
-              <Link to="/about" className="btn-ghost">
+              <Link to="/about" viewTransition className="btn-ghost">
                 <span>About Me</span>
               </Link>
             </div>

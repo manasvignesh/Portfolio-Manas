@@ -35,7 +35,9 @@ export function AboutAndClosing() {
             <p className="section-eyebrow font-mono-meta">ABOUT ME</p>
             <h2 id="about-curiosity-heading" className="about-headline font-display">
               <span className="about-headline__top">{IDENTITY.aboutHeadlineTop}</span>
-              <span className="about-headline__red">{IDENTITY.aboutHeadlineAccent}</span>
+              <span className="about-headline__accent font-serif-accent">
+                {IDENTITY.aboutHeadlineAccent.toLowerCase()}
+              </span>
             </h2>
             <p className="about-bio">{IDENTITY.aboutBio}</p>
             <p className="about-edu-line">
@@ -114,7 +116,7 @@ export function AboutAndClosing() {
             <div>
               <p className="section-eyebrow font-mono-meta">AFTER HOURS · OPEN INBOX</p>
               <h2 className="closing-headline font-display">
-                LET&apos;S BUILD <span>SOMETHING.</span>
+                LET&apos;S BUILD <span className="font-serif-accent">something.</span>
               </h2>
               <p className="closing-copy">
                 Ideas, collaborations, or just a good conversation about technology — my inbox is

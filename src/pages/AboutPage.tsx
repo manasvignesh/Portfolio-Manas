@@ -6,7 +6,6 @@ import './Pages.css';
 export function AboutPage() {
   useEffect(() => {
     document.title = 'About — AFTER HOURS | Y. Manas Vignesh Varma';
-    window.scrollTo(0, 0);
   }, []);
 
   return (
@@ -29,13 +28,14 @@ export function AboutPage() {
             <div>
               <p className="section-eyebrow font-mono-meta">PERSONAL PROFILE</p>
               <h1 className="subpage-title font-display">
-                {IDENTITY.aboutHeadlineTop} <span>{IDENTITY.aboutHeadlineAccent}</span>
+                {IDENTITY.aboutHeadlineTop}{' '}
+                <span className="font-serif-accent">{IDENTITY.aboutHeadlineAccent.toLowerCase()}</span>
               </h1>
               <p className="subpage-lead">{IDENTITY.aboutBio}</p>
 
               <div style={{ marginTop: '2rem', display: 'grid', gap: '1.25rem' }}>
                 <div>
-                  <h2 className="font-mono-meta" style={{ fontSize: '0.75rem', color: 'var(--red-signal)', margin: '0 0 0.4rem' }}>
+                  <h2 className="font-mono-meta" style={{ fontSize: '0.75rem', color: 'var(--amber-tungsten)', margin: '0 0 0.4rem' }}>
                     Education
                   </h2>
                   <p style={{ margin: 0, color: 'var(--ivory-warm)' }}>
@@ -44,7 +44,7 @@ export function AboutPage() {
                 </div>
 
                 <div>
-                  <h2 className="font-mono-meta" style={{ fontSize: '0.75rem', color: 'var(--red-signal)', margin: '0 0 0.4rem' }}>
+                  <h2 className="font-mono-meta" style={{ fontSize: '0.75rem', color: 'var(--amber-tungsten)', margin: '0 0 0.4rem' }}>
                     Technical Toolkit
                   </h2>
                   <p style={{ margin: 0, color: 'var(--ivory-muted)', lineHeight: 1.7 }}>

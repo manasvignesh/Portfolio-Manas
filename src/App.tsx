@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-router-dom';
+import { LenisProvider } from './lib/useLenis';
 import { Navbar } from './components/Navbar';
 import { HomePage } from './pages/HomePage';
 
@@ -19,9 +20,9 @@ const AboutPage = lazy(() =>
   import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
 );
 
-export function App() {
+function RootLayout() {
   return (
-    <BrowserRouter>
+    <LenisProvider>
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
@@ -45,19 +46,30 @@ export function App() {
             </div>
           }
         >
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/work" element={<WorkArchivePage />} />
-            <Route path="/work/:slug" element={<ProjectDetailPage />} />
-            <Route path="/experiments" element={<ExperimentsPage />} />
-            <Route path="/research" element={<ResearchPage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <Outlet />
         </Suspense>
       </div>
-    </BrowserRouter>
+    </LenisProvider>
   );
+}
+
+const router = createBrowserRouter([
+  {
+    element: <RootLayout />,
+    children: [
+      { path: '/', element: <HomePage /> },
+      { path: '/work', element: <WorkArchivePage /> },
+      { path: '/work/:slug', element: <ProjectDetailPage /> },
+      { path: '/experiments', element: <ExperimentsPage /> },
+      { path: '/research', element: <ResearchPage /> },
+      { path: '/about', element: <AboutPage /> },
+      { path: '*', element: <Navigate to="/" replace /> },
+    ],
+  },
+]);
+
+export function App() {
+  return <RouterProvider router={router} />;
 }
 
 export default App;

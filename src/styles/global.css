@@ -93,6 +93,31 @@ button {
   text-transform: uppercase;
 }
 
+.font-serif-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0.005em;
+}
+
+.status-chip--live {
+  border-color: rgba(255, 23, 29, 0.56);
+  background: rgba(255, 23, 29, 0.14);
+  color: #ffb8bb;
+}
+
+.status-chip--live::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.42rem;
+  border-radius: 50%;
+  background: var(--red-signal);
+  box-shadow: 0 0 8px rgba(255, 23, 29, 0.85);
+}
+
 /* Buttons matching approved references */
 .btn-primary {
   display: inline-flex;
@@ -188,6 +213,42 @@ button {
   top: 1rem;
 }
 
+@keyframes vtFadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes vtSlideFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 350ms;
+  animation-timing-function: var(--ease-cinema);
+}
+
+::view-transition-old(root) {
+  animation-name: vtFadeOut;
+}
+
+::view-transition-new(root) {
+  animation-name: vtSlideFadeIn;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -199,5 +260,11 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

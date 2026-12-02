@@ -454,9 +454,10 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  font-family: var(--font-hand);
+  font-family: var(--font-mono);
+  letter-spacing: 0.01em;
   color: #211915;
-  line-height: 1.05;
+  line-height: 1.08;
 }
 
 .desk-notebook-ink span {
@@ -801,8 +802,10 @@
   color: var(--ivory-warm);
 }
 
-.workspace-title__red {
-  color: var(--red-signal);
+.workspace-title__accent {
+  color: var(--amber-tungsten);
+  text-transform: none;
+  font-size: 1.08em;
 }
 
 .workspace-desc {

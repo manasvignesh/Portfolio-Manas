@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useViewTransitionState } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -110,7 +110,7 @@ export function MoreWorkExhibition() {
           <p className="morework-eyebrow font-mono-meta">OTHER BUILDS</p>
           <h2 id="morework-heading" className="morework-title font-display">
             <span className="morework-title__ivory">MORE </span>
-            <span className="morework-title__red">WORK</span>
+            <span className="morework-title__accent font-serif-accent">work</span>
           </h2>
           <p className="morework-desc">
             A few other projects, experiments and systems I&apos;ve built.
@@ -135,7 +135,7 @@ export function MoreWorkExhibition() {
             </button>
           </div>
 
-          <Link to="/work" className="morework-archive-link">
+          <Link to="/work" viewTransition className="morework-archive-link">
             <span>View complete archive</span>
             <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
@@ -145,6 +145,7 @@ export function MoreWorkExhibition() {
         <div
           ref={trackRef}
           className="morework-track"
+          data-lenis-prevent
           role="region"
           aria-label="Project exhibition gallery"
           tabIndex={0}
@@ -158,44 +159,83 @@ export function MoreWorkExhibition() {
             }
           }}
         >
-          {MORE_WORK_PROJECTS.map((project, idx) => {
-            const isStraight = focusedIndex === idx;
-            return (
-              <Link
-                key={project.slug}
-                to={`/work/${project.slug}`}
-                className={`exhibit-card ${isStraight ? 'is-focused' : ''}`}
-                style={{ '--card-accent': project.accentColor } as React.CSSProperties}
-                onMouseEnter={() => setFocusedIndex(idx)}
-                onMouseLeave={() => setFocusedIndex(null)}
-                onFocus={() => setFocusedIndex(idx)}
-                onBlur={() => setFocusedIndex(null)}
-              >
-                <CardVisual project={project} />
-
-                <div className="exhibit-card__scrim" aria-hidden="true" />
-
-                <div className="exhibit-card__body">
-                  <div className="exhibit-card__top-row">
-                    <span className="exhibit-card__icon">
-                      <CardBadgeIcon kind={project.cardIcon} />
-                    </span>
-                    <span className="exhibit-card__arrow" aria-hidden="true">
-                      <ArrowUpRight size={17} />
-                    </span>
-                  </div>
-
-                  <span className="exhibit-card__status font-mono-meta">{project.status}</span>
-                  <h3 className="exhibit-card__title">{project.title}</h3>
-                  <p className="exhibit-card__desc">{project.shortDescription}</p>
-                </div>
-
-                <span className="exhibit-card__rim" aria-hidden="true" />
-              </Link>
-            );
-          })}
+          {MORE_WORK_PROJECTS.map((project, idx) => (
+            <ExhibitCard
+              key={project.slug}
+              project={project}
+              isStraight={focusedIndex === idx}
+              onFocusCard={() => setFocusedIndex(idx)}
+              onBlurCard={() => setFocusedIndex(null)}
+            />
+          ))}
         </div>
       </div>
     </section>
+  );
+}
+
+function ExhibitCard({
+  project,
+  isStraight,
+  onFocusCard,
+  onBlurCard,
+}: {
+  project: ProjectCaseStudy;
+  isStraight: boolean;
+  onFocusCard: () => void;
+  onBlurCard: () => void;
+}) {
+  const to = `/work/${project.slug}`;
+  const isTransitioning = useViewTransitionState(to);
+
+  return (
+    <Link
+      to={to}
+      viewTransition
+      className={`exhibit-card ${isStraight ? 'is-focused' : ''}`}
+      style={{ '--card-accent': project.accentColor } as React.CSSProperties}
+      onMouseEnter={onFocusCard}
+      onMouseLeave={onBlurCard}
+      onFocus={onFocusCard}
+      onBlur={onBlurCard}
+    >
+      <div
+        style={
+          isTransitioning
+            ? {
+                viewTransitionName: `project-media-${project.slug}`,
+                position: 'absolute',
+                inset: 0,
+              }
+            : { position: 'absolute', inset: 0 }
+        }
+      >
+        <CardVisual project={project} />
+      </div>
+
+      <div className="exhibit-card__scrim" aria-hidden="true" />
+
+      <div className="exhibit-card__body">
+        <div className="exhibit-card__top-row">
+          <span className="exhibit-card__icon">
+            <CardBadgeIcon kind={project.cardIcon} />
+          </span>
+          <span className="exhibit-card__arrow" aria-hidden="true">
+            <ArrowUpRight size={17} />
+          </span>
+        </div>
+
+        <span className="exhibit-card__status font-mono-meta">{project.status}</span>
+        <h3
+          className="exhibit-card__title"
+          style={isTransitioning ? { viewTransitionName: `project-title-${project.slug}` } : undefined}
+        >
+          {project.title}
+        </h3>
+        <p className="exhibit-card__desc">{project.shortDescription}</p>
+      </div>
+
+      <span className="exhibit-card__rim" aria-hidden="true" />
+    </Link>
   );
 }
