@@ -1,0 +1,642 @@
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowUpRight, Check, ChevronRight, LampDesk, Volume2, VolumeX } from 'lucide-react';
+import { WORKSPACE_HOTSPOTS, WORKSPACE_PINBOARD, type WorkspaceHotspot } from '../data/portfolio';
+import { RainCanvas } from './RainCanvas';
+import './WorkspaceHub.css';
+
+const BOOK_SPINES = ['AI Systems', 'Product Eng', 'Open Source'];
+
+type LampMode = 'warm' | 'bright' | 'night';
+
+const MONITOR_SLIDES = [
+  {
+    slug: 'breakpoint',
+    eyebrow: 'GOOGLE PLAY · LIVE APP',
+    title: 'BREAKPOINT',
+    line: 'Tech news reels & creator feed.',
+    image: '/assets/projects/breakpoint/screen-2.webp',
+    route: '/work/breakpoint',
+  },
+  {
+    slug: 'pen-fight',
+    eyebrow: 'PHYSICS ARENA · PLAYABLE BUILD',
+    title: 'PEN FIGHT',
+    line: 'Physics desk duels & unlockable pens.',
+    image: '/assets/projects/pen-fight/arena-poster.jpg',
+    route: '/work/pen-fight',
+  },
+  {
+    slug: 'vaak',
+    eyebrow: 'CLASSROOM AI · SPEECH & NOTES',
+    title: 'VAAK',
+    line: 'Live multilingual classroom captions.',
+    image: '/assets/projects/vaak/vaak-classroom.webp',
+    route: '/work/vaak',
+  },
+];
+
+const POLAROIDS = [
+  {
+    id: 'pol-1',
+    label: 'Breakpoint',
+    image: '/assets/projects/breakpoint/screen-2.webp',
+    route: '/work/breakpoint',
+    style: { left: '73.55%', top: '7.4%', width: '3.75%', height: '5.3%', transform: 'rotate(2deg)' },
+  },
+  {
+    id: 'pol-2',
+    label: 'Pen Fight',
+    image: '/assets/projects/pen-fight/classroom-match.webp',
+    route: '/work/pen-fight',
+    style: { left: '78.45%', top: '8.4%', width: '3.9%', height: '5.5%', transform: 'rotate(4deg)' },
+  },
+  {
+    id: 'pol-3',
+    label: 'VAAK',
+    image: '/assets/projects/pen-fight/practice-desk.webp',
+    route: '/work/vaak',
+    style: { left: '70.1%', top: '19.3%', width: '3.75%', height: '5.3%', transform: 'rotate(-6deg)' },
+  },
+  {
+    id: 'pol-4',
+    label: 'BeenHere',
+    image: '/assets/projects/gullyverse/gullyverse-colony.webp',
+    route: '/work/beenhere',
+    style: { left: '75.05%', top: '18.4%', width: '3.75%', height: '5.3%', transform: 'rotate(3deg)' },
+  },
+];
+
+const STATION_SHORT_LABELS: Record<string, string> = {
+  monitor: 'Monitor',
+  laptop: 'Laptop',
+  controller: 'Game',
+  notebook: 'Notes',
+  books: 'Books',
+  pinboard: 'Board',
+};
+
+const HOTSPOT_DETAILS: Record<
+  string,
+  { preview: string; eyebrow: string; summary: string; ctaLabel: string }
+> = {
+  monitor: {
+    preview: '/assets/projects/breakpoint/screen-2.webp',
+    eyebrow: 'MAIN MONITOR · RELEASES',
+    summary: 'Breakpoint on Google Play, Pen Fight physics duels & VAAK.',
+    ctaLabel: 'Jump to Releases',
+  },
+  laptop: {
+    preview: '/assets/projects/gullyverse/gullyverse-colony.webp',
+    eyebrow: 'DEV LAPTOP · ACTIVE LABS',
+    summary: 'GullyVerse 3D world, NSE 5.86M-candle study & SOCIETY agents.',
+    ctaLabel: 'Open Experiments Lab',
+  },
+  controller: {
+    preview: '/assets/projects/pen-fight/arena-poster.jpg',
+    eyebrow: 'CONTROLLER · GAME DEV',
+    summary: 'Jump into the Pen Fight arena showcase & interactive desk-flick demo.',
+    ctaLabel: 'Play & Inspect',
+  },
+  notebook: {
+    preview: '/assets/projects/beenhere/after-desktop-case.webp',
+    eyebrow: 'SKETCHBOOK · FIELD NOTES',
+    summary: 'Architectural writeups, pre-build verification (BeenHere) & OSS notes.',
+    ctaLabel: 'Read Research',
+  },
+  books: {
+    preview: '/assets/projects/beenhere/after-desktop-method.webp',
+    eyebrow: 'BOOKS · OPEN SOURCE',
+    summary: 'BeenHere CLI/skill tooling & upstream Spawn documentation PRs.',
+    ctaLabel: 'Explore Open Source',
+  },
+  pinboard: {
+    preview: '/assets/projects/pen-fight/classroom-match.webp',
+    eyebrow: 'PINBOARD · BUILDING NOW',
+    summary: 'Active build log: Breakpoint v2, Pen Fight, Trading Lab, VAAK & BeenHere.',
+    ctaLabel: 'View Active Builds',
+  },
+};
+
+export function WorkspaceHub() {
+  const navigate = useNavigate();
+  const stageRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [pinnedId, setPinnedId] = useState<string | null>(null);
+  const [monitorSlideIdx, setMonitorSlideIdx] = useState(0);
+  const [lampMode, setLampMode] = useState<LampMode>('warm');
+  const [rainAudioOn, setRainAudioOn] = useState(false);
+  const [cursorNorm, setCursorNorm] = useState({ x: 0.5, y: 0.5, px: 0, py: 0 });
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  const focusedId = activeId ?? pinnedId;
+
+  useEffect(() => {
+    setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.ctx.close().catch(() => {});
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  // Play subtle physical click impulse only on explicit user lamp click
+  const playLampClick = () => {
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const ctx = audioRef.current?.ctx ?? new AudioCtx();
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(190, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(65, ctx.currentTime + 0.045);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.055);
+      if (!audioRef.current) {
+        setTimeout(() => {
+          if (!audioRef.current) ctx.close().catch(() => {});
+        }, 120);
+      }
+    } catch {
+      // Audio click is strictly optional enhancement
+    }
+  };
+
+  const cycleLampMode = () => {
+    playLampClick();
+    setLampMode((prev) => (prev === 'warm' ? 'bright' : prev === 'bright' ? 'night' : 'warm'));
+  };
+
+  const toggleAmbientRain = () => {
+    if (!rainAudioOn) {
+      try {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const ctx = audioRef.current?.ctx ?? new AudioCtx();
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        if (!audioRef.current) {
+          const bufferSize = ctx.sampleRate * 2;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            data[i] = (lastOut + 0.025 * white) / 1.025;
+            lastOut = data[i];
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 680;
+          filter.Q.value = 0.65;
+
+          const gain = ctx.createGain();
+          gain.gain.value = 0.06;
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          src.start();
+          audioRef.current = { ctx, gain };
+        } else {
+          audioRef.current.gain.gain.setTargetAtTime(0.06, ctx.currentTime, 0.25);
+        }
+        setRainAudioOn(true);
+      } catch {
+        setRainAudioOn(false);
+      }
+    } else if (audioRef.current) {
+      const { ctx, gain } = audioRef.current;
+      gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.2);
+      setRainAudioOn(false);
+    }
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (reducedMotion || !stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const y = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+    setCursorNorm({
+      x,
+      y,
+      px: (x - 0.5) * 2,
+      py: (y - 0.5) * 2,
+    });
+  };
+
+  const handleMouseLeave = () => {
+    setCursorNorm({ x: 0.5, y: 0.5, px: 0, py: 0 });
+    setActiveId(null);
+  };
+
+  const goToHotspot = (spot: WorkspaceHotspot) => {
+    if (spot.id === 'controller') {
+      const penSection = document.getElementById('pen-fight');
+      if (penSection) {
+        penSection.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+        return;
+      }
+    }
+    if (spot.targetHash && spot.targetRoute === '/') {
+      const target = document.querySelector(spot.targetHash);
+      if (target) {
+        target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+        return;
+      }
+    }
+    navigate(spot.targetRoute);
+  };
+
+  const activeSpot = WORKSPACE_HOTSPOTS.find((h) => h.id === focusedId) ?? null;
+  const activeDetail = focusedId ? HOTSPOT_DETAILS[focusedId] : null;
+  const currentMonitorSlide = MONITOR_SLIDES[monitorSlideIdx];
+
+  return (
+    <section
+      id="workspace"
+      className={`workspace-section is-lamp-${lampMode}`}
+      aria-labelledby="workspace-hub-heading"
+    >
+      <div className="workspace-panorama">
+        <div
+          ref={stageRef}
+          className="workspace-stage"
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+        >
+          <div
+            className="workspace-depth-frame"
+            style={
+              reducedMotion
+                ? undefined
+                : ({
+                    transform: `translate3d(${cursorNorm.px * -8}px, ${cursorNorm.py * -4.5}px, 0) scale(1.024)`,
+                    '--ws-mx': `${(cursorNorm.x * 100).toFixed(1)}%`,
+                    '--ws-my': `${(cursorNorm.y * 100).toFixed(1)}%`,
+                  } as React.CSSProperties)
+            }
+          >
+            <img
+              src="/assets/env/workspace-room.webp"
+              alt="Late-night developer workspace with rain-covered window, warm desk lamp, monitor, laptop, books, controller, sketchbook, and pinboard"
+              className="workspace-plate-img"
+              width={1376}
+              height={768}
+              loading="lazy"
+            />
+
+            {/* Animated falling rain masked inside the left rainy city window panes */}
+            <RainCanvas
+              active={!reducedMotion}
+              intense={rainAudioOn}
+              className="workspace-rain-layer"
+            />
+
+            {/* Interactive warm tungsten desk lamp cone + Edison bulb + pointer specular light */}
+            <div className="workspace-lamp-cone" aria-hidden="true" />
+            <div className="workspace-edison-glow" aria-hidden="true" />
+            <div className="workspace-cursor-sheen" aria-hidden="true" />
+
+            {/* Subtle ceramic mug mark matching developer workspace identity */}
+            <span className="desk-mug-mark font-mono-meta" aria-hidden="true">
+              &lt;/&gt;
+            </span>
+
+            {/* Clickable Architectural Desk Lamp toggle */}
+            <button
+              type="button"
+              className="desk-lamp-switch"
+              aria-label={`Desk lamp lighting: currently ${lampMode}. Click to switch lighting mood.`}
+              onMouseEnter={() => setActiveId(null)}
+              onClick={cycleLampMode}
+              title={`Lamp mode: ${lampMode} (click to cycle)`}
+            >
+              <span className="desk-lamp-switch__ring" aria-hidden="true" />
+            </button>
+
+            {/* Real HTML/CSS overlay: Books stack spines that lift delicately when hovered */}
+            <div
+              className={`desk-books-overlay ${focusedId === 'books' ? 'is-highlighted' : ''}`}
+              aria-hidden="true"
+            >
+              {BOOK_SPINES.map((label, idx) => (
+                <div
+                  key={label}
+                  className="desk-book-spine"
+                  style={{ '--book-i': idx } as React.CSSProperties}
+                >
+                  <span>{label}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Real HTML/CSS overlay: Diegetic Live Monitor Screen inside bezel */}
+            <div
+              className={`desk-monitor-screen ${focusedId === 'monitor' ? 'is-awake' : ''}`}
+              aria-hidden={focusedId !== 'monitor'}
+            >
+              <div className="desk-monitor-screen__bar">
+                <span className="font-mono-meta">AFTER-HOURS // DISPLAY_01</span>
+                <div className="desk-monitor-screen__dots">
+                  {MONITOR_SLIDES.map((slide, idx) => (
+                    <button
+                      key={slide.slug}
+                      type="button"
+                      tabIndex={focusedId === 'monitor' ? 0 : -1}
+                      className={idx === monitorSlideIdx ? 'is-current' : ''}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setMonitorSlideIdx(idx);
+                      }}
+                      aria-label={`Preview ${slide.title} on desk monitor`}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div className="desk-monitor-screen__body">
+                <img
+                  src={currentMonitorSlide.image}
+                  alt=""
+                  className="desk-monitor-screen__thumb"
+                />
+                <div className="desk-monitor-screen__copy">
+                  <span className="font-mono-meta desk-monitor-screen__eyebrow">
+                    {currentMonitorSlide.eyebrow}
+                  </span>
+                  <strong className="font-display desk-monitor-screen__title">
+                    {currentMonitorSlide.title}
+                  </strong>
+                  <p>{currentMonitorSlide.line}</p>
+                  <button
+                    type="button"
+                    tabIndex={focusedId === 'monitor' ? 0 : -1}
+                    className="desk-monitor-screen__cta font-mono-meta"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(currentMonitorSlide.route);
+                    }}
+                  >
+                    <span>Open Case Study</span>
+                    <ChevronRight size={11} />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Real HTML/CSS overlay: Diegetic Dev Laptop Screen inside angled bezel */}
+            <div
+              className={`desk-laptop-screen ${focusedId === 'laptop' ? 'is-awake' : ''}`}
+              aria-hidden={focusedId !== 'laptop'}
+            >
+              <img
+                src="/assets/projects/gullyverse/gullyverse-colony.webp"
+                alt=""
+                className="desk-laptop-screen__img"
+              />
+              <div className="desk-laptop-screen__caption">
+                <span className="font-mono-meta">LABS // UNITY · PYTHON · MAS</span>
+                <strong>Experiments Lab &rarr;</strong>
+              </div>
+            </div>
+
+            {/* Real ink sketch annotations that clarify on open notebook pages */}
+            <div
+              className={`desk-notebook-ink ${focusedId === 'notebook' ? 'is-highlighted' : ''}`}
+              aria-hidden="true"
+            >
+              <div className="desk-notebook-ink__left">
+                <span>BeenHere</span>
+                <small>audit before code</small>
+              </div>
+              <div className="desk-notebook-ink__right">
+                <span>Field Notes &rarr;</span>
+                <small>OOS · determinism</small>
+              </div>
+            </div>
+
+            {/* Subtle controller rim aura when hovered */}
+            <div
+              className={`desk-controller-aura ${focusedId === 'controller' ? 'is-highlighted' : ''}`}
+              aria-hidden="true"
+            />
+
+            {/* Pinboard real authentic Polaroid prints */}
+            {POLAROIDS.map((pol) => (
+              <button
+                key={pol.id}
+                type="button"
+                className={`desk-polaroid ${focusedId === 'pinboard' ? 'is-pin-active' : ''}`}
+                style={pol.style}
+                aria-label={`Pinboard snapshot: ${pol.label}`}
+                onMouseEnter={() => setActiveId('pinboard')}
+                onClick={() => navigate(pol.route)}
+                title={`Open ${pol.label}`}
+              >
+                <img src={pol.image} alt="" loading="lazy" />
+              </button>
+            ))}
+
+            {/* Real HTML/CSS overlay: Interactive Pinboard "Building Now ->" checklist */}
+            <div
+              className={`desk-pinboard-note ${focusedId === 'pinboard' ? 'is-highlighted' : ''}`}
+            >
+              <p className="desk-pinboard-note__head">Building Now &rarr;</p>
+              <ul className="desk-pinboard-note__list">
+                {WORKSPACE_PINBOARD.map((item) => (
+                  <li key={item.label} className={item.done ? 'is-done' : ''}>
+                    <button
+                      type="button"
+                      className="desk-pinboard-note__btn"
+                      onMouseEnter={() => setActiveId('pinboard')}
+                      onClick={() => navigate(item.route)}
+                      title={`Jump to ${item.label}`}
+                    >
+                      <span className="desk-pinboard-note__box" aria-hidden="true">
+                        {item.done ? <Check size={9} strokeWidth={3} /> : null}
+                      </span>
+                      <span>{item.label}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Subtle screen glow rims replacing harsh debug rectangles */}
+            <div
+              className={`desk-monitor-shimmer ${focusedId === 'monitor' ? 'is-highlighted' : ''}`}
+              aria-hidden="true"
+            />
+            <div
+              className={`desk-laptop-shimmer ${focusedId === 'laptop' ? 'is-highlighted' : ''}`}
+              aria-hidden="true"
+            />
+
+            {/* Accessible interactive hotspot hitboxes — zero debug rectangles on hover */}
+            {WORKSPACE_HOTSPOTS.map((spot) => {
+              const isActive = focusedId === spot.id;
+              // Leave monitor bottom-center clear of screen switcher buttons when monitor is awake
+              return (
+                <button
+                  key={spot.id}
+                  type="button"
+                  className={`workspace-hotspot workspace-hotspot--${spot.id} ${
+                    isActive ? 'is-active' : ''
+                  }`}
+                  style={{
+                    left: `${spot.xPercent}%`,
+                    top: `${spot.yPercent}%`,
+                    width: `${spot.widthPercent}%`,
+                    height: `${spot.heightPercent}%`,
+                  }}
+                  aria-label={`${spot.objectLabel}: open ${spot.destinationLabel}`}
+                  onMouseEnter={() => setActiveId(spot.id)}
+                  onFocus={() => setActiveId(spot.id)}
+                  onBlur={() => setActiveId((prev) => (prev === spot.id ? null : prev))}
+                  onClick={() => goToHotspot(spot)}
+                >
+                  <span className="workspace-hotspot__pip" aria-hidden="true" />
+                  <span className="workspace-hotspot__pill">
+                    <span className="workspace-hotspot__obj">{spot.objectLabel}</span>
+                    <span className="workspace-hotspot__sep" aria-hidden="true">
+                      &rarr;
+                    </span>
+                    <span className="workspace-hotspot__dest">{spot.destinationLabel}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="workspace-stage-scrim" aria-hidden="true" />
+        </div>
+
+        {/* Left editorial overlay anchored directly over the rainy left window edge */}
+        <div className="container workspace-overlay-shell">
+          <div className="workspace-copy">
+            <p className="workspace-eyebrow font-mono-meta">THE WORKSPACE</p>
+            <h2 id="workspace-hub-heading" className="workspace-title font-display">
+              <span className="workspace-title__ivory">PROJECTS</span>{' '}
+              <span className="workspace-title__red">HUB</span>
+            </h2>
+            <p className="workspace-desc">
+              A look at the things I&apos;ve built — products, games, tools and experiments.
+            </p>
+
+            <div className="workspace-cta-row">
+              <a href="#breakpoint" className="btn-outline-red">
+                <span>Explore Projects</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+
+              <button
+                type="button"
+                className={`ambient-toggle ${rainAudioOn ? 'is-on' : ''}`}
+                onClick={toggleAmbientRain}
+                aria-pressed={rainAudioOn}
+                title="Toggle optional ambient rain audio & density"
+              >
+                {rainAudioOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
+                <span>{rainAudioOn ? 'Rain On' : 'Rain'}</span>
+              </button>
+
+              <button
+                type="button"
+                className={`ambient-toggle ${lampMode !== 'night' ? 'is-on' : ''}`}
+                onClick={cycleLampMode}
+                title="Cycle studio desk lamp lighting"
+              >
+                <LampDesk size={14} />
+                <span style={{ textTransform: 'capitalize' }}>Lamp: {lampMode}</span>
+              </button>
+            </div>
+
+            {/* Sleek minimal station strip — lets users preview/pin any desk station effortlessly */}
+            <div className="workspace-station-strip" role="group" aria-label="Inspect desk station">
+              {WORKSPACE_HOTSPOTS.map((spot) => {
+                const isCurr = focusedId === spot.id;
+                return (
+                  <button
+                    key={spot.id}
+                    type="button"
+                    className={`station-tab font-mono-meta ${isCurr ? 'is-current' : ''}`}
+                    onMouseEnter={() => setActiveId(spot.id)}
+                    onMouseLeave={() => setActiveId(null)}
+                    onClick={() => {
+                      if (pinnedId === spot.id) {
+                        goToHotspot(spot);
+                      } else {
+                        setPinnedId(spot.id);
+                      }
+                    }}
+                  >
+                    {STATION_SHORT_LABELS[spot.id] ?? spot.objectLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Dynamic preview dock when any desk object is hovered or pinned */}
+            <div className="workspace-inspector" aria-live="polite">
+              {activeSpot && activeDetail ? (
+                <div className="workspace-dock-preview">
+                  <img src={activeDetail.preview} alt="" className="workspace-dock-preview__img" />
+                  <div className="workspace-dock-preview__body">
+                    <span className="font-mono-meta workspace-dock-preview__eye">
+                      {activeDetail.eyebrow}
+                    </span>
+                    <p>{activeDetail.summary}</p>
+                    <button
+                      type="button"
+                      className="workspace-dock-preview__go font-mono-meta"
+                      onClick={() => goToHotspot(activeSpot)}
+                    >
+                      <span>{activeDetail.ctaLabel}</span>
+                      <ArrowUpRight size={12} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <p className="workspace-inspector__hint">
+                  Hover the monitor, laptop, lamp, Polaroids, books or controller — click to enter.
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Compact touch/narrow navigation fallback */}
+      <nav className="container workspace-mobile-index" aria-label="Workspace quick destinations">
+        {WORKSPACE_HOTSPOTS.map((spot) => (
+          <button
+            key={spot.id}
+            type="button"
+            className="workspace-mobile-link font-mono-meta"
+            onClick={() => goToHotspot(spot)}
+          >
+            <span>{spot.objectLabel}</span>
+            <ArrowUpRight size={12} aria-hidden="true" />
+          </button>
+        ))}
+      </nav>
+    </section>
+  );
+}
