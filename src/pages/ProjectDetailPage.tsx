@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ExternalLink, Github } from 'lucide-react';
 import {
@@ -22,6 +22,173 @@ function getCasePreviewThumb(project: ProjectCaseStudy): string | undefined {
     return '/assets/projects/pen-fight/classroom-match.webp';
   }
   return project.screenshots[0]?.src ?? project.posterArt;
+}
+
+function CaseHeroMediaBand({ project }: { project: ProjectCaseStudy }) {
+  const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setReducedMotion(mq.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
+  const sharedProps = {
+    className: 'case-hero-media',
+    style: {
+      '--case-accent': project.accentColor,
+      viewTransitionName: `project-media-${project.slug}`,
+    } as React.CSSProperties,
+  };
+
+  // Breakpoint: staggered 4-phone showcase strip across container width
+  if (project.slug === 'breakpoint') {
+    const phones = project.screenshots.slice(0, 4);
+    return (
+      <figure {...sharedProps}>
+        <div className="case-hero-phones">
+          {phones.map((shot, idx) => (
+            <div key={shot.src} className={`case-hero-phone case-hero-phone--${idx + 1}`}>
+              <div className="case-hero-phone__bezel">
+                <div className="case-hero-phone__island" />
+                <img src={shot.src} alt={shot.alt} width={360} height={780} />
+              </div>
+            </div>
+          ))}
+        </div>
+        <figcaption>
+          Discover, Editorial Briefs, Interactive Reels, and Connect screens from Google Play build.
+        </figcaption>
+      </figure>
+    );
+  }
+
+  // Pen Fight: 3-panel cinema strip with live looping duel video (or poster if reduced motion) + 2 supporting stills
+  if (project.video) {
+    const classroomStill =
+      project.screenshots.find((s) => s.src.includes('classroom-match')) ?? project.screenshots[1];
+    const progressStill =
+      project.screenshots.find((s) => s.src.includes('progress')) ?? project.screenshots[2];
+
+    return (
+      <figure {...sharedProps}>
+        <div className="case-hero-triptych">
+          {classroomStill && (
+            <div className="case-hero-triptych__side">
+              <img
+                src={classroomStill.src}
+                alt={classroomStill.alt}
+                width={640}
+                height={426}
+              />
+            </div>
+          )}
+
+          <div className="case-hero-triptych__center">
+            {reducedMotion ? (
+              <img
+                src={project.video.poster}
+                alt={project.video.caption}
+                width={336}
+                height={622}
+              />
+            ) : (
+              <video
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                width={336}
+                height={622}
+                poster={project.video.poster}
+              >
+                {project.video.webm && <source src={project.video.webm} type="video/webm" />}
+                <source src={project.video.mp4} type="video/mp4" />
+              </video>
+            )}
+          </div>
+
+          {progressStill && (
+            <div className="case-hero-triptych__side case-hero-triptych__side--portrait">
+              <img src={progressStill.src} alt={progressStill.alt} width={390} height={843} />
+            </div>
+          )}
+        </div>
+        <figcaption>{project.video.caption}</figcaption>
+      </figure>
+    );
+  }
+
+  // Multi-screenshot apps (e.g. VAAK, BeenHere): side-by-side uncropped triptych
+  if (project.screenshots.length >= 2) {
+    const stripShots = project.screenshots.slice(0, 3);
+    return (
+      <figure {...sharedProps}>
+        <div className="case-hero-strip">
+          {stripShots.map((shot) => (
+            <div key={shot.src} className="case-hero-strip__item">
+              <img src={shot.src} alt={shot.alt} width={960} height={640} />
+            </div>
+          ))}
+        </div>
+        <figcaption>{project.screenshots[0].caption}</figcaption>
+      </figure>
+    );
+  }
+
+  // Single-poster or architecture-only builds (ChronoFix, AaRa, EMS, RetroSense): filled 2-column showcase banner
+  return (
+    <figure {...sharedProps}>
+      <div className="case-hero-editorial">
+        <div className="case-hero-editorial__visual">
+          {project.posterArt ? (
+            <img
+              src={project.posterArt}
+              alt={`${project.title} visual exhibition plate`}
+              width={448}
+              height={600}
+            />
+          ) : (
+            <div className="case-hero-clock-plate" aria-hidden="true">
+              <div className="case-hero-clock-plate__digits">
+                <span>09</span>
+                <span>30</span>
+              </div>
+              <small className="font-mono-meta">{project.title} // CONSTRAINT ENGINE</small>
+            </div>
+          )}
+        </div>
+
+        <div className="case-hero-editorial__info">
+          <span className="case-hero-editorial__eyebrow font-mono-meta">
+            ARCHITECTURE SNAPSHOT · {project.status}
+          </span>
+          <p className="case-hero-editorial__problem">{project.problem}</p>
+          <ul className="case-hero-editorial__list">
+            {project.highlights.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+          <ul className="tech-pills">
+            {project.technologies.map((tech) => (
+              <li key={tech} className="tech-pill">
+                {tech}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <figcaption>
+        {project.title} — {project.subtitle}
+      </figcaption>
+    </figure>
+  );
 }
 
 export function ProjectDetailPage() {
@@ -62,14 +229,15 @@ export function ProjectDetailPage() {
   const next = index < ALL_CASES.length - 1 ? ALL_CASES[index + 1] : ALL_CASES[0];
   const isLive = project.status === 'Live on Google Play';
 
-  const heroPrimaryShot = !project.video ? project.screenshots[0] : undefined;
-  const heroPoster = !project.video && !heroPrimaryShot ? project.posterArt : undefined;
+  // Skip hero-already-displayed items in bottom gallery so there is no awkward duplication
   const galleryShots =
-    heroPrimaryShot && project.screenshots.length > 1
-      ? project.screenshots.slice(1)
-      : heroPrimaryShot
-        ? []
-        : project.screenshots;
+    project.slug === 'breakpoint'
+      ? project.screenshots.slice(4)
+      : project.video
+        ? project.screenshots.filter((s) => !s.src.includes('classroom-match') && !s.src.includes('progress'))
+        : project.screenshots.length >= 2
+          ? project.screenshots.slice(3)
+          : project.screenshots;
 
   const nextThumb = getCasePreviewThumb(next);
 
@@ -140,63 +308,7 @@ export function ProjectDetailPage() {
             </div>
           </header>
 
-          {/* Container-wide Hero Media Band right under title */}
-          {(project.video || heroPrimaryShot || heroPoster) && (
-            <figure
-              className="case-hero-media"
-              style={
-                {
-                  '--case-accent': project.accentColor,
-                  viewTransitionName: `project-media-${project.slug}`,
-                } as React.CSSProperties
-              }
-            >
-              {project.video ? (
-                <>
-                  <div className="case-hero-media__stage">
-                    <video
-                      controls
-                      playsInline
-                      preload="none"
-                      width={960}
-                      height={540}
-                      poster={project.video.poster}
-                    >
-                      {project.video.webm && <source src={project.video.webm} type="video/webm" />}
-                      <source src={project.video.mp4} type="video/mp4" />
-                    </video>
-                  </div>
-                  <figcaption>{project.video.caption}</figcaption>
-                </>
-              ) : heroPrimaryShot ? (
-                <>
-                  <div className="case-hero-media__stage">
-                    <img
-                      src={heroPrimaryShot.src}
-                      alt={heroPrimaryShot.alt}
-                      width={1200}
-                      height={720}
-                    />
-                  </div>
-                  <figcaption>{heroPrimaryShot.caption}</figcaption>
-                </>
-              ) : heroPoster ? (
-                <>
-                  <div className="case-hero-media__stage">
-                    <img
-                      src={heroPoster}
-                      alt={`${project.title} exhibition visual`}
-                      width={896}
-                      height={1200}
-                    />
-                  </div>
-                  <figcaption>
-                    {project.title} — {project.subtitle}
-                  </figcaption>
-                </>
-              ) : null}
-            </figure>
-          )}
+          <CaseHeroMediaBand project={project} />
 
           <div className="case-body-grid">
             <div className="case-prose">
@@ -258,12 +370,12 @@ export function ProjectDetailPage() {
           )}
 
           {galleryShots.length > 0 && (
-            <section aria-label="Project media evidence">
+            <section aria-label="Additional build screens">
               <h2
                 className="font-mono-meta"
                 style={{ fontSize: '0.78rem', color: 'var(--ivory-muted)', marginBottom: '1rem' }}
               >
-                Verified Visuals &amp; Build Evidence
+                Additional Views &amp; Build Evidence
               </h2>
 
               <div className="case-media-grid">

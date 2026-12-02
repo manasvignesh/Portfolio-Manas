@@ -100,6 +100,11 @@
   padding: 0.45rem;
 }
 
+.archive-row__thumb--dark-stage {
+  background: radial-gradient(circle at 50% 45%, rgba(34, 197, 94, 0.1) 0%, #0d0e13 76%);
+  padding: 0.35rem;
+}
+
 .archive-row__thumb img {
   width: 100%;
   height: 100%;
@@ -217,29 +222,221 @@
   box-shadow: 0 28px 64px -26px rgba(0, 0, 0, 0.9);
 }
 
-.case-hero-media video {
-  width: 100%;
-  max-height: 540px;
-  object-fit: contain;
-  background: #090b10;
+/* Breakpoint: Staggered 4-phone showcase strip */
+.case-hero-phones {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: clamp(0.85rem, 2vw, 1.85rem);
+  padding: clamp(1.5rem, 3.2vw, 2.75rem) clamp(1.25rem, 3vw, 2.5rem);
 }
 
-.case-hero-media__stage {
+.case-hero-phone {
+  width: 100%;
+  max-width: 235px;
+  border-radius: 28px;
+  padding: 7px;
+  background: linear-gradient(145deg, #2b2f3d 0%, #14161e 50%, #090a0f 100%);
+  border: 1px solid rgba(224, 221, 215, 0.2);
+  box-shadow: 0 26px 54px -16px rgba(0, 0, 0, 0.9);
+  transition: transform 360ms var(--ease-cinema);
+}
+
+.case-hero-phone--1 {
+  transform: translateY(10px) rotate(-2deg);
+}
+.case-hero-phone--2 {
+  transform: translateY(-10px) rotate(1deg);
+}
+.case-hero-phone--3 {
+  transform: translateY(6px) rotate(-1deg);
+}
+.case-hero-phone--4 {
+  transform: translateY(-12px) rotate(2deg);
+}
+
+.case-hero-phone:hover {
+  transform: translateY(-14px) scale(1.03);
+  z-index: 3;
+}
+
+.case-hero-phone__bezel {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #0d0f14;
+  aspect-ratio: 9 / 19.3;
+}
+
+.case-hero-phone__island {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28%;
+  height: 11px;
+  border-radius: 999px;
+  background: #050608;
+  z-index: 2;
+}
+
+.case-hero-phone__bezel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* Pen Fight: 3-panel cinema strip pairing classroom illustration + looping duel + progression */
+.case-hero-triptych {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(180px, 0.65fr) minmax(180px, 0.72fr);
+  align-items: center;
+  gap: clamp(0.85rem, 2vw, 1.5rem);
+  padding: clamp(1.25rem, 2.8vw, 2.25rem);
+}
+
+.case-hero-triptych__side,
+.case-hero-triptych__center {
+  height: clamp(280px, 42vw, 440px);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(224, 221, 215, 0.16);
+  background: #090b10;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(0.75rem, 2.5vw, 1.5rem);
-  max-height: 540px;
 }
 
-.case-hero-media__stage img,
-.case-hero-media__stage video {
-  max-height: 490px;
-  width: auto;
-  max-width: 100%;
+.case-hero-triptych__side img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.case-hero-triptych__side--portrait img,
+.case-hero-triptych__center video,
+.case-hero-triptych__center img {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  border-radius: 10px;
+}
+
+/* Multi-shot apps strip (VAAK, BeenHere) */
+.case-hero-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding: clamp(1.1rem, 2.4vw, 1.85rem);
+}
+
+.case-hero-strip__item {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
   background: #090b10;
+  height: clamp(220px, 28vw, 340px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.case-hero-strip__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Single-poster / editorial case hero banner */
+.case-hero-editorial {
+  display: grid;
+  grid-template-columns: minmax(220px, 310px) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  align-items: center;
+  padding: clamp(1.25rem, 2.8vw, 2.25rem);
+}
+
+.case-hero-editorial__visual {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: #090b10;
+}
+
+.case-hero-editorial__visual img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.case-hero-clock-plate {
+  aspect-ratio: 3 / 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.15rem;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 92, 88, 0.22), #0d0e13 74%);
+}
+
+.case-hero-clock-plate__digits {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.85rem;
+  border-radius: 12px;
+  background: #171922;
+  border: 1px solid rgba(255, 92, 88, 0.35);
+}
+
+.case-hero-clock-plate__digits span {
+  width: 64px;
+  height: 76px;
+  border-radius: 8px;
+  background: linear-gradient(to bottom, #212430 0%, #171922 49%, #13151d 51%, #1b1e29 100%);
+  border: 1px solid rgba(224, 221, 215, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.case-hero-clock-plate small {
+  font-size: 0.64rem;
+  color: var(--ivory-subtle);
+}
+
+.case-hero-editorial__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.case-hero-editorial__eyebrow {
+  font-size: 0.68rem;
+  color: var(--amber-tungsten);
+}
+
+.case-hero-editorial__problem {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--ivory-warm);
+  max-width: 58ch;
+}
+
+.case-hero-editorial__list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  font-size: 0.9rem;
+  color: var(--ivory-muted);
 }
 
 .case-hero-media figcaption {
@@ -249,6 +446,32 @@
   color: var(--ivory-muted);
   border-top: 1px solid var(--border-subtle);
   background: rgba(11, 12, 16, 0.9);
+}
+
+@media (max-width: 900px) {
+  .case-hero-phones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .case-hero-phone--1,
+  .case-hero-phone--2,
+  .case-hero-phone--3,
+  .case-hero-phone--4 {
+    transform: none;
+  }
+
+  .case-hero-triptych,
+  .case-hero-strip,
+  .case-hero-editorial {
+    grid-template-columns: 1fr;
+  }
+
+  .case-hero-triptych__side,
+  .case-hero-triptych__center,
+  .case-hero-strip__item {
+    height: auto;
+    max-height: 360px;
+  }
 }
 
 .case-body-grid {

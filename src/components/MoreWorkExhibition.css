@@ -25,13 +25,19 @@
 .morework-shell {
   position: relative;
   z-index: 2;
-  max-width: calc(var(--container-max) + 120px);
-  margin-inline: auto;
-  padding-left: var(--gutter);
+  width: 100%;
+  max-width: none;
+  padding-left: max(var(--gutter), calc((100% - var(--container-max)) / 2 + var(--gutter)));
   display: grid;
   grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
   align-items: center;
   gap: clamp(1.5rem, 3.5vw, 3rem);
+}
+
+.morework-stage {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .morework-copy {
@@ -131,25 +137,31 @@
   gap: 1.15rem;
   overflow-x: auto;
   overflow-y: visible;
-  padding: 1.75rem var(--gutter) 2rem 2rem;
+  padding: 1.75rem var(--gutter) 1.5rem 2rem;
   scroll-snap-type: x proximity;
   perspective: 1400px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 23, 29, 0.45) rgba(255, 255, 255, 0.05);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .morework-track::-webkit-scrollbar {
-  height: 6px;
+  display: none;
 }
 
-.morework-track::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.04);
+.morework-progress {
+  margin-left: 2rem;
+  margin-right: var(--gutter);
+  height: 2px;
   border-radius: 999px;
+  background: rgba(224, 221, 215, 0.14);
+  overflow: hidden;
 }
 
-.morework-track::-webkit-scrollbar-thumb {
-  background: rgba(255, 23, 29, 0.48);
+.morework-progress__bar {
+  height: 100%;
   border-radius: 999px;
+  background: linear-gradient(90deg, var(--amber-tungsten), var(--red-signal));
+  transition: width 160ms ease-out;
 }
 
 .exhibit-card {
@@ -380,6 +392,14 @@
 
   .morework-copy {
     padding-right: var(--gutter);
+  }
+
+  .morework-track {
+    padding-left: 0;
+  }
+
+  .morework-progress {
+    margin-left: 0;
   }
 
   .exhibit-card {

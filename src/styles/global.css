@@ -18,7 +18,8 @@ body {
   min-height: 100vh;
   background-color: var(--bg-midnight);
   color: var(--ivory-warm);
-  line-height: 1.55;
+  line-height: 1.58;
+  letter-spacing: 0.005em;
   overflow-x: clip;
 }
 

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useViewTransitionState } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -85,6 +85,25 @@ function CardVisual({ project }: { project: ProjectCaseStudy }) {
 export function MoreWorkExhibition() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+
+    const updateProgress = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      setScrollProgress(max > 4 ? Math.min(1, Math.max(0, el.scrollLeft / max)) : 0);
+    };
+
+    updateProgress();
+    el.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    return () => {
+      el.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
+    };
+  }, []);
 
   const scrollByCards = (direction: -1 | 1) => {
     const el = trackRef.current;
@@ -141,33 +160,42 @@ export function MoreWorkExhibition() {
           </Link>
         </div>
 
-        {/* Horizontally scrollable exhibition gallery */}
-        <div
-          ref={trackRef}
-          className="morework-track"
-          data-lenis-prevent
-          role="region"
-          aria-label="Project exhibition gallery"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowRight') {
-              e.preventDefault();
-              scrollByCards(1);
-            } else if (e.key === 'ArrowLeft') {
-              e.preventDefault();
-              scrollByCards(-1);
-            }
-          }}
-        >
-          {MORE_WORK_PROJECTS.map((project, idx) => (
-            <ExhibitCard
-              key={project.slug}
-              project={project}
-              isStraight={focusedIndex === idx}
-              onFocusCard={() => setFocusedIndex(idx)}
-              onBlurCard={() => setFocusedIndex(null)}
+        <div className="morework-stage">
+          {/* Horizontally scrollable exhibition gallery */}
+          <div
+            ref={trackRef}
+            className="morework-track"
+            data-lenis-prevent
+            role="region"
+            aria-label="Project exhibition gallery"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                scrollByCards(1);
+              } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                scrollByCards(-1);
+              }
+            }}
+          >
+            {MORE_WORK_PROJECTS.map((project, idx) => (
+              <ExhibitCard
+                key={project.slug}
+                project={project}
+                isStraight={focusedIndex === idx}
+                onFocusCard={() => setFocusedIndex(idx)}
+                onBlurCard={() => setFocusedIndex(null)}
+              />
+            ))}
+          </div>
+
+          <div className="morework-progress" aria-hidden="true">
+            <div
+              className="morework-progress__bar"
+              style={{ width: `${Math.max(18, scrollProgress * 100)}%` }}
             />
-          ))}
+          </div>
         </div>
       </div>
     </section>

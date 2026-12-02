@@ -49,8 +49,9 @@ function getThumbFraming(project: ProjectCaseStudy): ThumbFraming {
     case 'beenhere':
       return {
         src: project.screenshots[0]?.src,
-        objectFit: 'cover',
-        objectPosition: 'center 18%',
+        objectFit: 'contain',
+        objectPosition: 'center center',
+        frameClass: 'archive-row__thumb--dark-stage',
       };
     case 'aara':
     case 'event-management-system':

@@ -171,7 +171,7 @@ export function AboutAndClosing() {
 
           <div className="site-footer">
             <span>{IDENTITY.fullName} · {IDENTITY.location}</span>
-            <span>AFTER HOURS PORTFOLIO · NO TRACKERS · NO PLACEHOLDERS</span>
+            <span>AFTER HOURS PORTFOLIO · NO TRACKERS</span>
           </div>
         </div>
       </footer>
