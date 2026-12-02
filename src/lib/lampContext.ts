@@ -1,5 +1,6 @@
 import {
   createContext,
+  createElement,
   useCallback,
   useContext,
   useEffect,
@@ -106,7 +107,7 @@ export function LampProvider({ children }: { children: ReactNode }) {
     [lampMode, setLampMode, cycleLampMode, lightsRevealed, markLightsRevealed]
   );
 
-  return <LampContext.Provider value={value}>{children}</LampContext.Provider>;
+  return createElement(LampContext.Provider, { value }, children);
 }
 
 /**

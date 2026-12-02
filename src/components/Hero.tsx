@@ -12,6 +12,14 @@ interface HeroProps {
 
 type RevealPhase = 'waiting' | 'revealing' | 'settled';
 
+const HERO_SCRIBBLE_NOTES = ['B.Tech CSE (DS)', 'MLRIT · CIE', 'apps, AI & games'];
+
+const HERO_PROOF_ITEMS = [
+  'Live on Google Play · Breakpoint',
+  'AWS Cloud Trek Top 6 · ChronoFix',
+  'Merged OSS Docs · Spawn (PyPI)',
+];
+
 export function Hero({ onExploreWork }: HeroProps) {
   const rootRef = useRef<HTMLElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
@@ -257,38 +265,15 @@ export function Hero({ onExploreWork }: HeroProps) {
       </div>
 
       <div className="container hero-grid">
-        <div className="hero-copy-parallax">
-          <div className="hero-copy">
-            <p className="hero-eyebrow font-mono-meta hero-reveal-item">{IDENTITY.eyebrow}</p>
-
-            <h1 id="hero-manas-heading" className="hero-title-mask">
-              <span className="hero-title-inner font-display">{IDENTITY.displayName}</span>
-            </h1>
-
-            <p className="hero-role font-mono-meta hero-reveal-item">{IDENTITY.tagline}</p>
-
-            <p className="hero-intro hero-reveal-item">
-              {IDENTITY.intro}
-              <span className="hero-cursor-bar" aria-hidden="true" />
-            </p>
-
-            <div className="hero-actions hero-reveal-item">
-              <a href="#workspace" onClick={handleExplore} className="btn-primary">
-                <span>Explore My Work</span>
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </a>
-              <Link
-                to="/about"
-                viewTransition
-                onClick={() => phase !== 'settled' && finishImmediately()}
-                className="btn-ghost"
-              >
-                <span>About Me</span>
-              </Link>
-            </div>
-          </div>
+        {/* Layer 1 (z-order: behind portrait cutout on desktop): Eyebrow + Monumental Display Title */}
+        <div className="hero-title-layer">
+          <p className="hero-eyebrow font-mono-meta hero-reveal-item">{IDENTITY.eyebrow}</p>
+          <h1 id="hero-manas-heading" className="hero-title-mask">
+            <span className="hero-title-inner font-display">{IDENTITY.displayName}</span>
+          </h1>
         </div>
 
+        {/* Layer 2 (z-order: overlaps trailing edge of oversized title): Portrait Cutout + Scribble */}
         <div className="hero-portrait-stage">
           <div className="hero-portrait-parallax">
             <div className="hero-portrait-wrap">
@@ -307,10 +292,10 @@ export function Hero({ onExploreWork }: HeroProps) {
                 />
               </picture>
 
-              <aside className="hero-scribble" aria-label="Personal creative tags">
+              <aside className="hero-scribble" aria-label="Personal notes">
                 <div className="hero-scribble__words">
-                  {IDENTITY.annotations.map((word) => (
-                    <span key={word}>{word}</span>
+                  {HERO_SCRIBBLE_NOTES.map((line) => (
+                    <span key={line}>{line}</span>
                   ))}
                 </div>
                 <svg
@@ -335,6 +320,41 @@ export function Hero({ onExploreWork }: HeroProps) {
                 </svg>
               </aside>
             </div>
+          </div>
+        </div>
+
+        {/* Layer 3 (z-order: readable editorial column below title) */}
+        <div className="hero-copy-parallax">
+          <div className="hero-copy">
+            <p className="hero-role font-mono-meta hero-reveal-item">{IDENTITY.tagline}</p>
+
+            <p className="hero-intro hero-reveal-item">
+              {IDENTITY.intro}
+              <span className="hero-cursor-bar" aria-hidden="true" />
+            </p>
+
+            <div className="hero-actions hero-reveal-item">
+              <a href="#workspace" onClick={handleExplore} className="btn-primary">
+                <span>Explore My Work</span>
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </a>
+              <Link
+                to="/about"
+                viewTransition
+                onClick={() => phase !== 'settled' && finishImmediately()}
+                className="btn-ghost"
+              >
+                <span>About Me</span>
+              </Link>
+            </div>
+
+            <ul className="hero-proof-strip hero-reveal-item" aria-label="Verified milestones">
+              {HERO_PROOF_ITEMS.map((item) => (
+                <li key={item} className="hero-proof-item font-mono-meta">
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>

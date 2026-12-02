@@ -39,8 +39,8 @@ export function HomePage() {
         },
       });
 
-      gsap.to('.hero-copy-parallax', {
-        y: -36,
+      gsap.to(['.hero-copy-parallax', '.hero-title-layer'], {
+        y: -32,
         opacity: 0.28,
         ease: 'none',
         scrollTrigger: {

@@ -2,6 +2,8 @@
   --hero-px: 0;
   --hero-py: 0;
   --exposure: 1;
+  --hero-top-pad: clamp(3.8rem, 9.5vh, 6.8rem);
+  --hero-title-size: clamp(7.2rem, min(20.5vw, 31vh), 18.8rem);
   position: relative;
   min-height: 100svh;
   padding-top: var(--nav-height);
@@ -135,7 +137,7 @@
   transform: translate3d(calc(var(--hero-px) * -4px), calc(var(--hero-py) * -3px), 0);
 }
 
-/* Layer 5: Restrained midnight-blue tint tucked high in upper-right corner only so right shoulder melts into shadow */
+/* Layer 5: Restrained midnight-blue tint tucked high in upper-right corner only */
 .hero-beam-blue {
   position: absolute;
   inset: 0;
@@ -185,15 +187,61 @@
   z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+  grid-template-rows: 1fr;
   align-items: end;
   gap: 0;
   min-height: calc(100svh - var(--nav-height));
 }
 
-/* Moved ~80-100px downward on desktop to align horizontally with portrait eye/shoulder axis */
-.hero-copy-parallax {
+/* z-order: backdrop (0) < oversized title layer (1) < portrait (2) < intro/CTAs (3) < scribble (4) */
+.hero-title-layer {
+  grid-column: 1 / -1;
+  grid-row: 1;
   align-self: start;
-  padding-top: clamp(5.8rem, 17.8vh, 10.6rem);
+  z-index: 1;
+  padding-top: var(--hero-top-pad);
+  pointer-events: none;
+  transform: translate3d(calc(var(--hero-px) * -3px), calc(var(--hero-py) * -2px), 0);
+}
+
+.hero-eyebrow {
+  margin: 0 0 0.45rem;
+  font-size: 0.76rem;
+  color: rgba(228, 225, 220, 0.84);
+}
+
+.hero-title-mask {
+  margin: 0;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+
+.hero-screen.is-settled .hero-title-mask {
+  overflow: visible;
+}
+
+.hero-title-inner {
+  display: inline-block;
+  font-size: var(--hero-title-size);
+  line-height: 0.84;
+  letter-spacing: -0.024em;
+  white-space: nowrap;
+  color: transparent;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='tn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23tn)' opacity='0.11'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #9e0b12 0%, #dc141b 45%, #ff171d 100%);
+  background-size: 120px 120px, 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Readable left editorial block positioned cleanly below the oversized title */
+.hero-copy-parallax {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  padding-top: calc(var(--hero-top-pad) + 1.85rem + var(--hero-title-size) * 0.85 + 1.1rem);
   padding-bottom: clamp(2rem, 5vh, 3.5rem);
   position: relative;
   z-index: 3;
@@ -204,43 +252,23 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  max-width: 630px;
-}
-
-.hero-eyebrow {
-  margin: 0 0 0.4rem;
-  font-size: 0.76rem;
-  color: rgba(228, 225, 220, 0.82);
-}
-
-.hero-title-mask {
-  margin: 0;
-  overflow: hidden;
-  padding-bottom: 0.03em;
-}
-
-.hero-title-inner {
-  display: block;
-  font-size: clamp(5.8rem, 15.4vw, 13.6rem);
-  line-height: 0.84;
-  letter-spacing: -0.022em;
-  color: var(--red-signal);
-  text-shadow: 0 22px 54px rgba(255, 23, 29, 0.22);
+  max-width: 580px;
 }
 
 .hero-role {
-  margin: 0.9rem 0 0;
-  font-size: clamp(0.72rem, 1.08vw, 0.86rem);
+  margin: 0;
+  font-size: clamp(0.72rem, 1.04vw, 0.84rem);
   color: var(--ivory-warm);
   letter-spacing: 0.14em;
 }
 
 .hero-intro {
-  margin: 0.85rem 0 0;
-  max-width: 50ch;
-  font-size: clamp(0.98rem, 1.32vw, 1.12rem);
+  margin: 0.8rem 0 0;
+  max-width: 48ch;
+  font-size: clamp(0.98rem, 1.28vw, 1.1rem);
   line-height: 1.58;
-  color: rgba(238, 235, 229, 0.92);
+  color: rgba(240, 237, 231, 0.94);
+  text-shadow: 0 2px 14px rgba(6, 7, 10, 0.72);
 }
 
 .hero-cursor-bar {
@@ -265,20 +293,54 @@
 }
 
 .hero-actions {
-  margin-top: 1.45rem;
+  margin-top: 1.35rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.9rem;
 }
 
-.hero-portrait-stage {
+.hero-proof-strip {
+  margin: 1.35rem 0 0;
+  padding: 0.85rem 0 0;
+  list-style: none;
+  border-top: 1px solid rgba(224, 221, 215, 0.12);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1.25rem;
+}
+
+.hero-proof-item {
   position: relative;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: rgba(224, 221, 215, 0.72);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.hero-proof-item::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--amber-tungsten);
+  flex-shrink: 0;
+}
+
+.hero-portrait-stage {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 2;
   align-self: stretch;
   display: flex;
   justify-content: flex-end;
   align-items: flex-end;
   min-height: calc(100svh - var(--nav-height));
+  pointer-events: none;
 }
 
 .hero-portrait-parallax {
@@ -302,22 +364,26 @@
   margin-bottom: clamp(-24px, -2.5vh, -10px);
 }
 
-/* Tight behind-silhouette crimson rim flare & deep darkroom sink on shadow side */
+/* Pointer-responsive behind-silhouette crimson rim light & opposite darkroom shadow sink */
 .hero-portrait-rim {
   position: absolute;
-  width: 78%;
-  height: 78%;
-  left: -8%;
-  top: 7%;
+  width: 82%;
+  height: 82%;
+  left: -10%;
+  top: 5%;
   border-radius: 50%;
   background: radial-gradient(
     ellipse 48% 58% at 36% 48%,
-    rgba(255, 23, 29, 0.34) 0%,
-    rgba(165, 11, 17, 0.14) 44%,
+    rgba(255, 23, 29, 0.42) 0%,
+    rgba(165, 11, 17, 0.18) 44%,
     transparent 72%
   );
   filter: blur(26px);
   z-index: 0;
+  opacity: calc(0.84 - var(--hero-px) * 0.14);
+  transform: translate3d(calc(var(--hero-px) * 20px), calc(var(--hero-py) * 14px), 0)
+    scale(calc(1 + var(--hero-px) * -0.028));
+  will-change: transform, opacity;
 }
 
 .hero-portrait-cool {
@@ -335,6 +401,7 @@
   );
   filter: blur(26px);
   z-index: 0;
+  transform: translate3d(calc(var(--hero-px) * -10px), calc(var(--hero-py) * -6px), 0);
 }
 
 .hero-portrait-wrap picture {
@@ -360,13 +427,13 @@
 /* Anchored directly to the portrait wrapper next to right cheek / shoulder curvature */
 .hero-scribble {
   position: absolute;
-  left: 74%;
-  top: 21%;
+  left: 72%;
+  top: 20%;
   z-index: 4;
   color: rgba(232, 229, 223, 0.88);
   font-family: var(--font-hand);
-  font-size: clamp(1.18rem, 1.6vw, 1.44rem);
-  line-height: 1.1;
+  font-size: clamp(1.16rem, 1.55vw, 1.4rem);
+  line-height: 1.12;
   transform: rotate(-5deg);
   pointer-events: none;
   white-space: nowrap;
@@ -377,7 +444,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding-left: 1.4rem;
+  padding-left: 1.2rem;
 }
 
 .hero-scribble__arrow {
@@ -456,29 +523,44 @@
 
 @media (max-width: 960px) {
   .hero-screen {
+    --hero-top-pad: 0;
+    --hero-title-size: clamp(4.8rem, 21vw, 7.6rem);
     padding-bottom: 2.5rem;
     align-items: center;
   }
 
   .hero-grid {
     grid-template-columns: 1fr;
-    gap: 0.75rem;
+    grid-template-rows: auto;
+    gap: 0.55rem;
     padding-top: 0.35rem;
     min-height: auto;
     align-items: start;
   }
 
+  .hero-title-layer {
+    grid-column: 1;
+    grid-row: auto;
+    padding-top: 0;
+    transform: none;
+    pointer-events: auto;
+  }
+
   .hero-copy-parallax {
+    grid-column: 1;
+    grid-row: auto;
     align-self: auto;
-    padding-top: 0.25rem;
+    padding-top: 0.15rem;
     padding-bottom: 0;
     transform: none;
   }
 
   .hero-portrait-stage {
+    grid-column: 1;
+    grid-row: auto;
     order: -1;
-    min-height: 310px;
-    max-height: 410px;
+    min-height: 295px;
+    max-height: 390px;
     justify-content: center;
   }
 
@@ -488,14 +570,14 @@
   }
 
   .hero-portrait-wrap {
-    width: min(88vw, 375px);
+    width: min(86vw, 365px);
     height: auto;
     margin-right: 0;
     margin-bottom: -14px;
   }
 
   .hero-portrait-img {
-    max-height: 395px;
+    max-height: 375px;
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
   }
@@ -503,13 +585,18 @@
   .hero-scribble {
     left: auto;
     right: -0.25rem;
-    top: 16%;
-    font-size: 1.05rem;
+    top: 15%;
+    font-size: 1.02rem;
   }
 
   .hero-scribble__arrow {
     width: 56px;
     height: 32px;
+  }
+
+  .hero-proof-strip {
+    margin-top: 1.05rem;
+    gap: 0.45rem 0.9rem;
   }
 
   .hero-lights-prompt {
@@ -535,8 +622,11 @@
 
   .hero-cyclorama-wash,
   .hero-beam-crimson,
+  .hero-title-layer,
   .hero-copy-parallax,
-  .hero-portrait-parallax {
+  .hero-portrait-parallax,
+  .hero-portrait-rim,
+  .hero-portrait-cool {
     transform: none;
   }
 }
