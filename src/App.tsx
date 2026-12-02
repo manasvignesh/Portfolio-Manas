@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-rou
 import { LenisProvider } from './lib/useLenis';
 import { LampProvider } from './lib/lampContext';
 import { Navbar } from './components/Navbar';
+import { CursorLight } from './components/CursorLight';
 import { HomePage } from './pages/HomePage';
 
 const WorkArchivePage = lazy(() =>
@@ -29,6 +30,7 @@ function RootLayout() {
           Skip to content
         </a>
         <div className="film-grain" aria-hidden="true" />
+        <CursorLight />
         <Navbar />
         <div id="main-content">
           <Suspense
