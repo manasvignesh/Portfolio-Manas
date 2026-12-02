@@ -5,8 +5,14 @@
   right: 0;
   z-index: 50;
   height: var(--nav-height);
-  transition: background-color 280ms ease, border-color 280ms ease, backdrop-filter 280ms ease;
+  transition: background-color 280ms ease, border-color 280ms ease, backdrop-filter 280ms ease, transform 420ms var(--ease-cinema), opacity 340ms ease;
   border-bottom: 1px solid transparent;
+}
+
+html.is-desk-seated .site-header {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .site-header.is-scrolled {

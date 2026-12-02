@@ -7,6 +7,7 @@ import './MonitorScreen.css';
 interface MonitorScreenProps {
   isHovered: boolean;
   isInteracting: boolean;
+  isSeated?: boolean;
   onActivate: () => void;
   onDeactivate: () => void;
   onHoverChange: (hovered: boolean) => void;
@@ -38,6 +39,7 @@ const MONITOR_PRESETS: readonly BrowserTabPreset[] = [
 export function MonitorScreen({
   isHovered,
   isInteracting,
+  isSeated = false,
   onActivate,
   onDeactivate,
   onHoverChange,
@@ -64,6 +66,7 @@ export function MonitorScreen({
             presets={MONITOR_PRESETS}
             virtualWidth={1120}
             isInteracting={isInteracting}
+            isSeated={isSeated}
             onActivate={onActivate}
             onDeactivate={onDeactivate}
             titlePrefix="Main Monitor"

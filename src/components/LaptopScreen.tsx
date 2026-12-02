@@ -7,6 +7,7 @@ interface LaptopScreenProps {
   stageSize: { width: number; height: number };
   isHovered: boolean;
   isInteracting: boolean;
+  isSeated?: boolean;
   onActivate: () => void;
   onDeactivate: () => void;
   onHoverChange: (hovered: boolean) => void;
@@ -50,6 +51,7 @@ export function LaptopScreen({
   stageSize,
   isHovered,
   isInteracting,
+  isSeated = false,
   onActivate,
   onDeactivate,
   onHoverChange,
@@ -89,6 +91,7 @@ export function LaptopScreen({
           presets={LAPTOP_PRESETS}
           virtualWidth={780}
           isInteracting={isInteracting}
+          isSeated={isSeated}
           onActivate={onActivate}
           onDeactivate={onDeactivate}
           titlePrefix="Dev Laptop"

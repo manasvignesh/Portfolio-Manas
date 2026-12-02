@@ -5,45 +5,52 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  background: #0d1119;
-  color: #f1f5f9;
+  background: #1f2229;
+  color: #e8eaed;
   font-family: var(--font-sans);
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 5px;
   border: 1px solid rgba(255, 255, 255, 0.11);
 }
 
 .sb-shell.is-interacting {
-  border-color: rgba(213, 139, 67, 0.72);
-  box-shadow: 0 0 0 1px rgba(213, 139, 67, 0.35);
+  border-color: rgba(213, 139, 67, 0.65);
+  box-shadow: 0 0 0 1px rgba(213, 139, 67, 0.28);
 }
 
+/* Chrome dark material palette (#1b1d23 tab bar -> #292c34 toolbar -> #14161b omnibox) */
 .sb-chrome {
   display: flex;
   flex-direction: column;
-  background: #151a25;
+  background: #292c34;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
 }
 
 .sb-tabs-row {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 5px;
-  padding: 3px 6px 2px;
+  padding: 4px 6px 0;
+  background: #1a1c22;
   min-width: 0;
 }
 
 .sb-shell--laptop .sb-tabs-row {
   gap: 3px;
-  padding: 2px 4px 1.5px;
+  padding: 2.5px 4px 0;
 }
 
 .sb-traffic {
   display: inline-flex;
   align-items: center;
   gap: 3px;
+  padding-bottom: 5px;
   flex-shrink: 0;
+}
+
+.sb-shell--laptop .sb-traffic {
+  padding-bottom: 4px;
 }
 
 .sb-traffic span {
@@ -53,8 +60,8 @@
 }
 
 .sb-shell--laptop .sb-traffic span {
-  width: 4px;
-  height: 4px;
+  width: 3.8px;
+  height: 3.8px;
 }
 
 .sb-traffic span:nth-child(1) {
@@ -71,50 +78,51 @@
 
 .sb-tabs {
   display: flex;
-  align-items: center;
-  gap: 3px;
+  align-items: flex-end;
+  gap: 2px;
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
 }
 
-.sb-shell--laptop .sb-tabs {
-  gap: 2px;
-}
-
 .sb-tab {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 6px;
-  border-radius: 4px 4px 2px 2px;
-  border: 1px solid transparent;
+  gap: 4px;
+  padding: 3px 7px 4px;
+  border-radius: 6px 6px 0 0;
   background: transparent;
-  color: rgba(203, 213, 225, 0.68);
-  font-size: clamp(11px, 0.74cqw, 12px);
+  color: rgba(226, 232, 240, 0.68);
+  font-size: clamp(11px, 0.72cqw, 11.8px);
   font-weight: 500;
   line-height: 1.1;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease;
   min-width: 0;
+  max-width: 112px;
+}
+
+.sb-shell--laptop .sb-tab {
+  padding: 2px 4px 2.5px;
+  gap: 2px;
+  font-size: clamp(7.6px, 0.54cqw, 9.2px);
+  border-radius: 4px 4px 0 0;
+  max-width: 72px;
+}
+
+.sb-tab__label {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.sb-shell--laptop .sb-tab {
-  padding: 1.5px 3.5px;
-  gap: 2px;
-  font-size: clamp(7.8px, 0.56cqw, 9.6px);
+.sb-tab svg {
+  color: #8ab4f8;
+  flex-shrink: 0;
 }
 
 .sb-shell--laptop .sb-tab:not(.is-active) svg {
   display: none;
-}
-
-.sb-tab svg {
-  color: #ff6b3d;
-  flex-shrink: 0;
 }
 
 .sb-tab:hover {
@@ -123,20 +131,60 @@
 }
 
 .sb-tab.is-active {
-  background: #0d1119;
-  border-color: rgba(255, 255, 255, 0.12);
+  background: #292c34;
   color: #ffffff;
   font-weight: 600;
+}
+
+.sb-tab__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px;
+  border-radius: 50%;
+  color: rgba(226, 232, 240, 0.72);
+  flex-shrink: 0;
+}
+
+.sb-tab__close:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.sb-newtab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  margin-left: 1px;
+  margin-bottom: 2px;
+  border-radius: 50%;
+  color: rgba(226, 232, 240, 0.74);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sb-shell--laptop .sb-newtab-btn {
+  width: 13px;
+  height: 13px;
+  margin-bottom: 1.5px;
+}
+
+.sb-newtab-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
 }
 
 .sb-mode-btn {
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  margin-bottom: 2px;
   padding: 1.5px 5px;
-  border-radius: 3px;
+  border-radius: 4px;
   font-family: var(--font-mono);
-  font-size: clamp(10px, 0.68cqw, 11px);
+  font-size: clamp(9.5px, 0.65cqw, 10.5px);
   line-height: 1;
   background: rgba(213, 139, 67, 0.22);
   border: 1px solid rgba(213, 139, 67, 0.68);
@@ -147,41 +195,55 @@
 
 .sb-shell--laptop .sb-mode-btn {
   font-size: 7.5px;
-  padding: 1px 3.5px;
+  padding: 1px 3px;
 }
 
+/* Chrome Toolbar + Pill Omnibox */
 .sb-nav-row {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 6px 3px;
+  gap: 5px;
+  padding: 3px 6px;
+  background: #292c34;
   min-width: 0;
 }
 
 .sb-shell--laptop .sb-nav-row {
   gap: 3px;
-  padding: 1.5px 4px 2.5px;
+  padding: 2px 4px;
+}
+
+.sb-history-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  flex-shrink: 0;
 }
 
 .sb-icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px 4px;
-  border-radius: 3px;
-  color: #94a3b8;
+  padding: 2.5px 3.5px;
+  border-radius: 50%;
+  color: #bdc1c6;
   cursor: pointer;
   flex-shrink: 0;
   transition: color 140ms ease, background-color 140ms ease;
 }
 
 .sb-shell--laptop .sb-icon-btn {
-  padding: 1.5px 2.5px;
+  padding: 1.5px 2px;
 }
 
-.sb-icon-btn:hover {
+.sb-icon-btn:hover:not(:disabled) {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sb-icon-btn:disabled {
+  opacity: 0.34;
+  cursor: default;
 }
 
 .sb-icon-btn svg.is-spinning {
@@ -199,24 +261,35 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: #080b10;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  gap: 5px;
+  padding: 2.5px 8px;
+  border-radius: 999px;
+  background: #17191f;
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .sb-shell--laptop .sb-url-form {
-  padding: 1px 4px;
+  padding: 1.5px 6px;
   gap: 3px;
 }
 
 .sb-url-form:focus-within {
-  border-color: rgba(213, 139, 67, 0.72);
+  border-color: rgba(138, 180, 248, 0.72);
+  background: #12141a;
 }
 
 .sb-url-lock {
-  color: #4ade80;
+  color: #81c995;
+  flex-shrink: 0;
+}
+
+.sb-url-search {
+  color: #9aa0a6;
+  flex-shrink: 0;
+}
+
+.sb-url-star {
+  color: rgba(189, 193, 198, 0.55);
   flex-shrink: 0;
 }
 
@@ -226,15 +299,33 @@
   border: 0;
   padding: 0;
   background: transparent;
-  color: #cbd5e1;
+  color: #e8eaed;
   font-family: var(--font-mono);
-  font-size: clamp(11px, 0.72cqw, 11.5px);
+  font-size: clamp(11px, 0.7cqw, 11.5px);
   line-height: 1.15;
   outline: none;
 }
 
 .sb-shell--laptop .sb-url-input {
-  font-size: clamp(8.5px, 0.6cqw, 9.8px);
+  font-size: clamp(8px, 0.58cqw, 9.5px);
+}
+
+.sb-profile-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d58b43, #ff4f1f);
+  color: #0b0d12;
+  font-size: 8.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.sb-shell--laptop .sb-profile-chip {
+  display: none;
 }
 
 .sb-notice {
@@ -261,7 +352,7 @@
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
-  background: #090c12;
+  background: #0d0f14;
   overflow: hidden;
 }
 
@@ -272,7 +363,7 @@
   right: 0;
   height: 2px;
   z-index: 4;
-  background: linear-gradient(90deg, transparent, #ff4f1f, #d58b43, transparent);
+  background: linear-gradient(90deg, transparent, #8ab4f8, #d58b43, transparent);
   animation: sbProgress 1.2s ease-in-out infinite;
 }
 
@@ -294,11 +385,142 @@
   background: #0c0e14;
 }
 
+/* Chrome New Tab Speed Dial inside either screen */
+.sb-newtab-page {
+  width: 100%;
+  height: 100%;
+  padding: 3% 5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: radial-gradient(circle at 50% 25%, rgba(138, 180, 248, 0.1), #13161d 68%);
+  overflow: hidden;
+}
+
+.sb-shell--laptop .sb-newtab-page {
+  padding: 3% 4%;
+  gap: 5px;
+}
+
+.sb-newtab-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5px;
+  text-align: center;
+}
+
+.sb-newtab-ring {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: conic-gradient(#ea4335 0deg 120deg, #fbbc05 120deg 240deg, #34a853 240deg 360deg);
+  box-shadow: inset 0 0 0 4px #13161d, 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.sb-shell--laptop .sb-newtab-ring {
+  width: 12px;
+  height: 12px;
+  box-shadow: inset 0 0 0 3px #13161d;
+}
+
+.sb-newtab-logo strong {
+  font-size: clamp(11px, 0.8cqw, 13px);
+  color: #f8fafc;
+}
+
+.sb-shell--laptop .sb-newtab-logo strong {
+  font-size: clamp(8px, 0.6cqw, 10px);
+}
+
+.sb-newtab-logo small {
+  font-family: var(--font-mono);
+  font-size: clamp(8.5px, 0.56cqw, 9.5px);
+  color: rgba(203, 213, 225, 0.68);
+}
+
+.sb-shell--laptop .sb-newtab-logo small {
+  display: none;
+}
+
+.sb-newtab-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.sb-shell--laptop .sb-newtab-grid {
+  gap: 3.5px;
+}
+
+.sb-dial-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 3.5px 3px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.sb-dial-tile:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(138, 180, 248, 0.55);
+}
+
+.sb-dial-tile__dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(138, 180, 248, 0.16);
+  color: #8ab4f8;
+  font-size: 9px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sb-shell--laptop .sb-dial-tile__dot {
+  width: 14px;
+  height: 14px;
+  font-size: 8px;
+}
+
+.sb-dial-tile__name {
+  font-size: clamp(9.5px, 0.65cqw, 11px);
+  font-weight: 600;
+  color: #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.sb-shell--laptop .sb-dial-tile__name {
+  font-size: clamp(7.5px, 0.52cqw, 9px);
+}
+
+.sb-dial-tile__tag {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: rgba(148, 163, 184, 0.72);
+}
+
+.sb-shell--laptop .sb-dial-tile__tag {
+  display: none;
+}
+
 .sb-interact-shield {
   position: absolute;
   inset: 0;
   z-index: 3;
-  padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
@@ -318,9 +540,9 @@
   gap: 4px;
   padding: 3px 8px;
   border-radius: 999px;
-  background: rgba(9, 11, 16, 0.9);
-  border: 1px solid rgba(213, 139, 67, 0.52);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  background: rgba(9, 11, 16, 0.92);
+  border: 1px solid rgba(213, 139, 67, 0.58);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
   font-family: var(--font-mono);
   font-size: clamp(10.5px, 0.72cqw, 11.5px);
   color: #f4f2ed;

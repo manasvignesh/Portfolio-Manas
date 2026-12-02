@@ -1,5 +1,23 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
-import { ExternalLink, Globe, Lock, MousePointerClick, RotateCw, X } from 'lucide-react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ExternalLink,
+  Globe,
+  Lock,
+  MousePointerClick,
+  Plus,
+  RotateCw,
+  Search,
+  Star,
+  X,
+} from 'lucide-react';
 import './ScreenBrowser.css';
 
 export interface BrowserTabPreset {
@@ -8,11 +26,19 @@ export interface BrowserTabPreset {
   url: string;
 }
 
+interface ChromeTabState {
+  id: string;
+  label: string;
+  history: string[];
+  historyIndex: number;
+}
+
 interface ScreenBrowserProps {
   variant: 'monitor' | 'laptop';
   presets: readonly BrowserTabPreset[];
   virtualWidth: number;
   isInteracting: boolean;
+  isSeated?: boolean;
   onActivate: () => void;
   onDeactivate: () => void;
   titlePrefix: string;
@@ -26,8 +52,21 @@ const VERIFIED_EMBED_HOSTS = [
   'wikipedia.org',
 ];
 
+const NEW_TAB_URL = 'chrome://newtab';
+
+const SPEED_DIAL_BOOKMARKS: readonly { label: string; tag: string; url: string }[] = [
+  { label: 'Breakpoint', tag: 'Product', url: 'https://breakpoint-sigma.vercel.app/' },
+  { label: 'Pen Fight', tag: 'Game', url: 'https://pen-fight-aura-wars.manasvig43.workers.dev/' },
+  { label: 'CIE Daily', tag: 'Web', url: 'https://cie-daily-website.vercel.app/' },
+  { label: 'Labs', tag: 'After Hours', url: '/experiments?embed=1' },
+  { label: 'VAAK', tag: 'AI', url: '/work/vaak?embed=1' },
+  { label: 'BeenHere', tag: 'OSS', url: '/work/beenhere?embed=1' },
+  { label: 'Work Archive', tag: 'Portfolio', url: '/work?embed=1' },
+  { label: 'Wikipedia', tag: 'Open Web', url: 'https://en.wikipedia.org/wiki/Computer_science' },
+];
+
 function isEmbedFriendlyHost(url: string): boolean {
-  if (url.startsWith('/')) return true;
+  if (url === NEW_TAB_URL || url.startsWith('/')) return true;
   try {
     const parsed = new URL(url, window.location.origin);
     if (parsed.origin === window.location.origin) return true;
@@ -42,12 +81,14 @@ function isEmbedFriendlyHost(url: string): boolean {
 function normalizeUrlInput(raw: string): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
+  if (trimmed.toLowerCase() === NEW_TAB_URL || trimmed.toLowerCase() === 'newtab') {
+    return NEW_TAB_URL;
+  }
 
-  // Handle internal app paths directly and strip/rewrite Home '/' to avoid recursive desk mirror
+  // Handle internal app paths directly and rewrite Home '/' to avoid recursive desk mirror
   if (trimmed.startsWith('/')) {
     const u = new URL(trimmed, window.location.origin);
-    const safePath = u.pathname === '/' ? '/work' : u.pathname;
-    u.pathname = safePath;
+    u.pathname = u.pathname === '/' ? '/work' : u.pathname;
     u.searchParams.set('embed', '1');
     return `${u.pathname}${u.search}${u.hash}`;
   }
@@ -68,6 +109,7 @@ function normalizeUrlInput(raw: string): string | null {
 }
 
 function formatDisplayUrl(url: string): string {
+  if (url === NEW_TAB_URL) return '';
   if (url.startsWith('/')) {
     const clean = url.replace(/[?&]embed=1/, '').replace(/\?$/, '');
     return `afterhours.local${clean || '/work'}`;
@@ -75,12 +117,29 @@ function formatDisplayUrl(url: string): string {
   return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 }
 
+function deriveTabLabel(url: string): string {
+  if (url === NEW_TAB_URL) return 'New Tab';
+  if (url.includes('breakpoint-sigma')) return 'Breakpoint';
+  if (url.includes('pen-fight')) return 'Pen Fight';
+  if (url.includes('cie-daily')) return 'CIE Daily';
+  if (url.includes('wikipedia.org')) return 'Wiki';
+  if (url.startsWith('/experiments')) return 'Labs';
+  if (url.startsWith('/work/vaak')) return 'VAAK';
+  if (url.startsWith('/work/beenhere')) return 'BeenHere';
+  if (url.startsWith('/work')) return 'Archive';
+  try {
+    return new URL(url).hostname.replace(/^www\./, '').split('.')[0] || 'Tab';
+  } catch {
+    return 'Tab';
+  }
+}
+
 function toExternalHref(url: string): string {
+  if (url === NEW_TAB_URL) return '/work';
   if (!url.startsWith('/')) return url;
-  return url.replace(/([?&])embed=1(&|$)/, (_, pre, post) => (post === '&' ? pre : '')).replace(
-    /[?&]$/,
-    ''
-  );
+  return url
+    .replace(/([?&])embed=1(&|$)/, (_, pre, post) => (post === '&' ? pre : ''))
+    .replace(/[?&]$/, '');
 }
 
 export function ScreenBrowser({
@@ -88,28 +147,43 @@ export function ScreenBrowser({
   presets,
   virtualWidth,
   isInteracting,
+  isSeated = false,
   onActivate,
   onDeactivate,
   titlePrefix,
 }: ScreenBrowserProps) {
+  const [tabs, setTabs] = useState<ChromeTabState[]>(() =>
+    presets.map((p) => ({
+      id: p.id,
+      label: p.label,
+      history: [p.url],
+      historyIndex: 0,
+    }))
+  );
   const [activeTabId, setActiveTabId] = useState<string>(presets[0]?.id ?? 'default');
-  const [tabUrls, setTabUrls] = useState<Record<string, string>>(() => {
-    const initial: Record<string, string> = {};
-    for (const p of presets) initial[p.id] = p.url;
-    return initial;
-  });
-  const currentUrl = tabUrls[activeTabId] ?? presets[0]?.url ?? '/work?embed=1';
+
+  const activeTab = tabs.find((t) => t.id === activeTabId) ?? tabs[0];
+  const currentUrl =
+    activeTab?.history[activeTab.historyIndex] ?? presets[0]?.url ?? NEW_TAB_URL;
+  const canGoBack = (activeTab?.historyIndex ?? 0) > 0;
+  const canGoForward = activeTab
+    ? activeTab.historyIndex < activeTab.history.length - 1
+    : false;
+
   const [urlInput, setUrlInput] = useState<string>(() => formatDisplayUrl(currentUrl));
   const [reloadNonce, setReloadNonce] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(currentUrl !== NEW_TAB_URL);
   const [showCustomNotice, setShowCustomNotice] = useState(false);
 
   const viewportRef = useRef<HTMLDivElement>(null);
-  const [vpSize, setVpSize] = useState({ width: variant === 'monitor' ? 428 : 240, height: variant === 'monitor' ? 174 : 146 });
+  const [vpSize, setVpSize] = useState({
+    width: variant === 'monitor' ? 428 : 240,
+    height: variant === 'monitor' ? 174 : 146,
+  });
 
   useEffect(() => {
     setUrlInput(formatDisplayUrl(currentUrl));
-    setIsLoading(true);
+    setIsLoading(currentUrl !== NEW_TAB_URL);
     setShowCustomNotice(!isEmbedFriendlyHost(currentUrl));
   }, [currentUrl]);
 
@@ -117,9 +191,10 @@ export function ScreenBrowser({
     const el = viewportRef.current;
     if (!el) return;
     const measure = () => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 10 && rect.height > 10) {
-        setVpSize({ width: rect.width, height: rect.height });
+      const w = el.clientWidth;
+      const h = el.clientHeight;
+      if (w > 10 && h > 10) {
+        setVpSize({ width: w, height: h });
       }
     };
     measure();
@@ -127,41 +202,103 @@ export function ScreenBrowser({
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [isSeated]);
 
   const scale = Math.max(0.18, vpSize.width / virtualWidth);
   const virtualHeight = Math.max(320, Math.ceil(vpSize.height / scale));
 
-  const handleSelectTab = (preset: BrowserTabPreset) => {
+  const navigateActiveTab = (nextUrl: string, explicitLabel?: string) => {
     onActivate();
-    setActiveTabId(preset.id);
-    setTabUrls((prev) => ({
+    setTabs((prev) =>
+      prev.map((tab) => {
+        if (tab.id !== activeTabId) return tab;
+        const nextHistory = [...tab.history.slice(0, tab.historyIndex + 1), nextUrl];
+        return {
+          ...tab,
+          label: explicitLabel ?? deriveTabLabel(nextUrl),
+          history: nextHistory,
+          historyIndex: nextHistory.length - 1,
+        };
+      })
+    );
+    setReloadNonce((n) => n + 1);
+  };
+
+  const handleGoBack = () => {
+    if (!canGoBack) return;
+    onActivate();
+    setTabs((prev) =>
+      prev.map((tab) =>
+        tab.id === activeTabId && tab.historyIndex > 0
+          ? {
+              ...tab,
+              label: deriveTabLabel(tab.history[tab.historyIndex - 1]),
+              historyIndex: tab.historyIndex - 1,
+            }
+          : tab
+      )
+    );
+  };
+
+  const handleGoForward = () => {
+    if (!canGoForward) return;
+    onActivate();
+    setTabs((prev) =>
+      prev.map((tab) =>
+        tab.id === activeTabId && tab.historyIndex < tab.history.length - 1
+          ? {
+              ...tab,
+              label: deriveTabLabel(tab.history[tab.historyIndex + 1]),
+              historyIndex: tab.historyIndex + 1,
+            }
+          : tab
+      )
+    );
+  };
+
+  const handleOpenNewTab = () => {
+    onActivate();
+    const id = `tab-${Date.now().toString(36)}`;
+    setTabs((prev) => [
       ...prev,
-      [preset.id]: prev[preset.id] || preset.url,
-    }));
+      { id, label: 'New Tab', history: [NEW_TAB_URL], historyIndex: 0 },
+    ]);
+    setActiveTabId(id);
+  };
+
+  const handleCloseTab = (e: React.MouseEvent, tabId: string) => {
+    e.stopPropagation();
+    if (tabs.length <= 1) return;
+    const idx = tabs.findIndex((t) => t.id === tabId);
+    const nextTabs = tabs.filter((t) => t.id !== tabId);
+    setTabs(nextTabs);
+    if (activeTabId === tabId) {
+      const fallback = nextTabs[Math.max(0, idx - 1)] ?? nextTabs[0];
+      if (fallback) setActiveTabId(fallback.id);
+    }
   };
 
   const handleSubmitUrl = (e: FormEvent) => {
     e.preventDefault();
-    onActivate();
     const resolved = normalizeUrlInput(urlInput);
     if (!resolved) return;
-    setTabUrls((prev) => ({ ...prev, [activeTabId]: resolved }));
-    setReloadNonce((n) => n + 1);
+    navigateActiveTab(resolved);
   };
 
   const handleReload = () => {
     onActivate();
-    setIsLoading(true);
+    if (currentUrl !== NEW_TAB_URL) setIsLoading(true);
     setReloadNonce((n) => n + 1);
   };
 
   return (
     <div
-      className={`sb-shell sb-shell--${variant} ${isInteracting ? 'is-interacting' : ''}`}
-      data-lenis-prevent={isInteracting ? '' : undefined}
+      className={`sb-shell sb-shell--${variant} ${isInteracting ? 'is-interacting' : ''} ${
+        isSeated ? 'is-seated' : ''
+      }`}
+      data-lenis-prevent={isInteracting || isSeated ? '' : undefined}
     >
-      {/* Top Browser Chrome */}
+      {/* Google Chrome Dark UI Chrome */}
       <div className="sb-chrome">
         <div className="sb-tabs-row">
           <div className="sb-traffic" aria-hidden="true">
@@ -170,27 +307,61 @@ export function ScreenBrowser({
             <span />
           </div>
 
-          <div className="sb-tabs" role="tablist" aria-label={`${titlePrefix} browser tabs`}>
-            {presets.map((preset) => {
-              const selected = activeTabId === preset.id;
+          <div className="sb-tabs" role="tablist" aria-label={`${titlePrefix} Chrome tabs`}>
+            {tabs.map((tab) => {
+              const selected = activeTabId === tab.id;
               return (
-                <button
-                  key={preset.id}
-                  type="button"
+                <div
+                  key={tab.id}
                   role="tab"
+                  tabIndex={0}
                   aria-selected={selected}
                   className={`sb-tab ${selected ? 'is-active' : ''}`}
-                  onClick={() => handleSelectTab(preset)}
-                  title={preset.label}
+                  onClick={() => {
+                    onActivate();
+                    setActiveTabId(tab.id);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onActivate();
+                      setActiveTabId(tab.id);
+                    }
+                  }}
+                  title={tab.label}
                 >
-                  <Globe size={variant === 'monitor' ? 10 : 8} strokeWidth={2.1} aria-hidden="true" />
-                  <span>{preset.label}</span>
-                </button>
+                  <Globe
+                    size={variant === 'monitor' ? 10 : 8}
+                    strokeWidth={2.1}
+                    aria-hidden="true"
+                  />
+                  <span className="sb-tab__label">{tab.label}</span>
+                  {tabs.length > 1 && selected && (
+                    <button
+                      type="button"
+                      className="sb-tab__close"
+                      onClick={(e) => handleCloseTab(e, tab.id)}
+                      aria-label={`Close ${tab.label} tab`}
+                    >
+                      <X size={variant === 'monitor' ? 9 : 7} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               );
             })}
+
+            <button
+              type="button"
+              className="sb-newtab-btn"
+              onClick={handleOpenNewTab}
+              aria-label={`Open new tab in ${titlePrefix} Chrome`}
+              title="New tab"
+            >
+              <Plus size={variant === 'monitor' ? 10 : 8} strokeWidth={2.2} aria-hidden="true" />
+            </button>
           </div>
 
-          {isInteracting && (
+          {isInteracting && !isSeated && (
             <button
               type="button"
               className="sb-mode-btn is-live"
@@ -199,55 +370,88 @@ export function ScreenBrowser({
               aria-label={`Exit live ${titlePrefix} control`}
             >
               <span>ESC</span>
-              <X size={variant === 'monitor' ? 10 : 8} aria-hidden="true" />
+              <X size={variant === 'monitor' ? 9 : 7} aria-hidden="true" />
             </button>
           )}
         </div>
 
+        {/* Chrome Navigation Toolbar + Omnibox */}
         <div className="sb-nav-row">
-          <button
-            type="button"
-            className="sb-icon-btn"
-            onClick={handleReload}
-            aria-label={`Reload ${titlePrefix} browser`}
-            title="Reload"
-          >
-            <RotateCw
-              size={variant === 'monitor' ? 11 : 9}
-              className={isLoading ? 'is-spinning' : ''}
-              aria-hidden="true"
-            />
-          </button>
+          <div className="sb-history-btns">
+            <button
+              type="button"
+              className="sb-icon-btn"
+              onClick={handleGoBack}
+              disabled={!canGoBack}
+              aria-label={`${titlePrefix} Chrome Back`}
+              title="Back"
+            >
+              <ArrowLeft size={variant === 'monitor' ? 11 : 8.5} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="sb-icon-btn"
+              onClick={handleGoForward}
+              disabled={!canGoForward}
+              aria-label={`${titlePrefix} Chrome Forward`}
+              title="Forward"
+            >
+              <ArrowRight size={variant === 'monitor' ? 11 : 8.5} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="sb-icon-btn"
+              onClick={handleReload}
+              aria-label={`Reload ${titlePrefix} Chrome`}
+              title="Reload"
+            >
+              <RotateCw
+                size={variant === 'monitor' ? 10.5 : 8.5}
+                className={isLoading ? 'is-spinning' : ''}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
 
           <form className="sb-url-form" onSubmit={handleSubmitUrl}>
-            <Lock size={variant === 'monitor' ? 10 : 8} className="sb-url-lock" aria-hidden="true" />
+            {currentUrl === NEW_TAB_URL ? (
+              <Search size={variant === 'monitor' ? 10 : 8} className="sb-url-search" aria-hidden="true" />
+            ) : (
+              <Lock size={variant === 'monitor' ? 10 : 8} className="sb-url-lock" aria-hidden="true" />
+            )}
             <input
               type="text"
               className="sb-url-input"
               value={urlInput}
+              placeholder="Enter URL or pick below…"
               onFocus={onActivate}
               onChange={(e) => setUrlInput(e.target.value)}
-              aria-label={`${titlePrefix} address bar`}
+              aria-label={`${titlePrefix} Chrome omnibox`}
               spellCheck={false}
               autoComplete="off"
             />
+            <Star size={variant === 'monitor' ? 9.5 : 7.5} className="sb-url-star" aria-hidden="true" />
           </form>
+
+          <span className="sb-profile-chip" aria-hidden="true" title="Manas">
+            M
+          </span>
 
           <a
             href={toExternalHref(currentUrl)}
             target="_blank"
             rel="noopener noreferrer"
             className="sb-icon-btn"
-            aria-label={`Open ${urlInput} in a new browser tab`}
-            title="Open in new tab"
+            aria-label={`Open ${urlInput || 'tab'} in system browser`}
+            title="Open in new system tab"
           >
-            <ExternalLink size={variant === 'monitor' ? 11 : 9} aria-hidden="true" />
+            <ExternalLink size={variant === 'monitor' ? 10.5 : 8.5} aria-hidden="true" />
           </a>
         </div>
 
         {showCustomNotice && (
           <div className="sb-notice">
-            <span>External hosts may block frames; use ↗ if blank.</span>
+            <span>External hosts may block frames; click ↗ if blank.</span>
             <button
               type="button"
               className="sb-notice__close"
@@ -260,35 +464,63 @@ export function ScreenBrowser({
         )}
       </div>
 
-      {/* Live Scaled Viewport Stage */}
+      {/* Live Scaled Chrome Viewport Stage (Iframe or New Tab Speed-Dial) */}
       <div ref={viewportRef} className="sb-viewport">
-        {isLoading && <div className="sb-progress-bar" aria-hidden="true" />}
+        {isLoading && currentUrl !== NEW_TAB_URL && (
+          <div className="sb-progress-bar" aria-hidden="true" />
+        )}
 
-        <iframe
-          key={`${currentUrl}-${reloadNonce}`}
-          src={currentUrl}
-          title={`${titlePrefix} — ${formatDisplayUrl(currentUrl)}`}
-          className="sb-iframe"
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-          onLoad={() => setIsLoading(false)}
-          style={{
-            width: `${virtualWidth}px`,
-            height: `${virtualHeight}px`,
-            transform: `scale(${scale.toFixed(5)})`,
-          }}
-        />
+        {currentUrl === NEW_TAB_URL ? (
+          <div className="sb-newtab-page">
+            <div className="sb-newtab-logo">
+              <span className="sb-newtab-ring" aria-hidden="true" />
+              <strong>Google Chrome</strong>
+              <small>After Hours Studio</small>
+            </div>
+            <div className="sb-newtab-grid">
+              {SPEED_DIAL_BOOKMARKS.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  className="sb-dial-tile"
+                  onClick={() => navigateActiveTab(item.url, item.label)}
+                >
+                  <span className="sb-dial-tile__dot" aria-hidden="true">
+                    {item.label.slice(0, 1)}
+                  </span>
+                  <span className="sb-dial-tile__name">{item.label}</span>
+                  <small className="sb-dial-tile__tag">{item.tag}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <iframe
+            key={`${currentUrl}-${reloadNonce}`}
+            src={currentUrl}
+            title={`${titlePrefix} Chrome — ${formatDisplayUrl(currentUrl)}`}
+            className="sb-iframe"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            onLoad={() => setIsLoading(false)}
+            style={{
+              width: `${virtualWidth}px`,
+              height: `${virtualHeight}px`,
+              transform: `scale(${scale.toFixed(5)})`,
+            }}
+          />
+        )}
 
         {!isInteracting && (
           <button
             type="button"
             className="sb-interact-shield"
             onClick={onActivate}
-            aria-label={`Activate live browser inside ${titlePrefix}`}
+            aria-label={`Sit at desk and use ${titlePrefix} Chrome`}
           >
             <span className="sb-interact-pill">
               <MousePointerClick size={variant === 'monitor' ? 12 : 10} aria-hidden="true" />
-              <span>Use live browser</span>
+              <span>Sit down &amp; browse</span>
             </span>
           </button>
         )}
