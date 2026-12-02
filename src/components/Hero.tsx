@@ -16,8 +16,8 @@ const HERO_SCRIBBLE_NOTES = ['B.Tech CSE (DS)', 'MLRIT · CIE', 'apps, AI & game
 
 const HERO_PROOF_ITEMS = [
   'Live on Google Play · Breakpoint',
-  'AWS Cloud Trek Top 6 · ChronoFix',
-  'Merged OSS Docs · Spawn (PyPI)',
+  'AWS Cloud Trek Top 6',
+  'Spawn (PyPI) OSS Contributor',
 ];
 
 export function Hero({ onExploreWork }: HeroProps) {

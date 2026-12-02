@@ -232,12 +232,14 @@
   max-height: 540px;
 }
 
-.case-hero-media__stage img {
+.case-hero-media__stage img,
+.case-hero-media__stage video {
   max-height: 490px;
   width: auto;
   max-width: 100%;
   object-fit: contain;
   border-radius: 10px;
+  background: #090b10;
 }
 
 .case-hero-media figcaption {
@@ -583,6 +585,10 @@
   .about-highlights-strip,
   .about-toolkit-groups {
     grid-template-columns: 1fr;
+  }
+
+  .about-detail-grid {
+    padding-top: 1.25rem;
   }
 
   .case-sidebar {

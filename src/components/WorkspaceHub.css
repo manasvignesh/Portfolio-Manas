@@ -872,6 +872,16 @@
   gap: 0.55rem;
 }
 
+.workspace-cta-row > .btn-outline-red {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.workspace-cta-row > .ambient-toggle {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
 .ambient-toggle {
   display: inline-flex;
   align-items: center;

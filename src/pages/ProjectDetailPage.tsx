@@ -153,17 +153,19 @@ export function ProjectDetailPage() {
             >
               {project.video ? (
                 <>
-                  <video
-                    controls
-                    playsInline
-                    preload="none"
-                    width={960}
-                    height={540}
-                    poster={project.video.poster}
-                  >
-                    {project.video.webm && <source src={project.video.webm} type="video/webm" />}
-                    <source src={project.video.mp4} type="video/mp4" />
-                  </video>
+                  <div className="case-hero-media__stage">
+                    <video
+                      controls
+                      playsInline
+                      preload="none"
+                      width={960}
+                      height={540}
+                      poster={project.video.poster}
+                    >
+                      {project.video.webm && <source src={project.video.webm} type="video/webm" />}
+                      <source src={project.video.mp4} type="video/mp4" />
+                    </video>
+                  </div>
                   <figcaption>{project.video.caption}</figcaption>
                 </>
               ) : heroPrimaryShot ? (
