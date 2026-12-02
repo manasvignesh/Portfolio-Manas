@@ -13,7 +13,7 @@ export function ExperimentsLabSection({
   headingLevel = 'h2',
 }: ExperimentsLabSectionProps) {
   const gully = EXPERIMENTS_LAB[0];
-  const logEntries = compact ? EXPERIMENTS_LAB.slice(1, 4) : EXPERIMENTS_LAB.slice(1);
+  const logEntries = compact ? [] : EXPERIMENTS_LAB.slice(1);
   const HeadingTag = headingLevel;
 
   return (
@@ -77,46 +77,48 @@ export function ExperimentsLabSection({
           </div>
         </article>
 
-        {/* Chronological Notebook Log */}
-        <div className="lab-log-list">
-          {logEntries.map((item) => (
-            <article key={item.id} className="lab-log-row">
-              <div className="lab-log-row__left">
-                <span className="lab-date-tag">{item.dateLabel}</span>
-                <h3 className="lab-log-row__title">{item.title}</h3>
-                <span className="status-chip">{item.status}</span>
-              </div>
+        {/* Full Chronological Notebook Log (shown on /experiments page) */}
+        {logEntries.length > 0 && (
+          <div className="lab-log-list">
+            {logEntries.map((item) => (
+              <article key={item.id} className="lab-log-row">
+                <div className="lab-log-row__left">
+                  <span className="lab-date-tag">{item.dateLabel}</span>
+                  <h3 className="lab-log-row__title">{item.title}</h3>
+                  <span className="status-chip">{item.status}</span>
+                </div>
 
-              <div className="lab-log-row__body">
-                <p>
-                  <strong>{item.tagline}.</strong> {item.summary}
-                </p>
-                <p className="lab-log-row__scope">Status check: {item.honestScope}</p>
-              </div>
+                <div className="lab-log-row__body">
+                  <p>
+                    <strong>{item.tagline}.</strong> {item.summary}
+                  </p>
+                  <p className="lab-log-row__scope">Status check: {item.honestScope}</p>
+                </div>
 
-              <div className="lab-log-row__right">
-                <ul className="tech-pills">
-                  {item.stack.slice(0, 3).map((s) => (
-                    <li key={s} className="tech-pill">
-                      {s}
-                    </li>
-                  ))}
-                </ul>
-                {item.repoUrl && (
-                  <a
-                    href={item.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="case-study-link"
-                  >
-                    <span>Repository</span>
-                    <ArrowUpRight size={14} aria-hidden="true" />
-                  </a>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
+                <div className="lab-log-row__right">
+                  <ul className="tech-pills">
+                    {item.stack.slice(0, 3).map((s) => (
+                      <li key={s} className="tech-pill">
+                        {s}
+                      </li>
+                    ))}
+                  </ul>
+                  {item.repoUrl && (
+                    <a
+                      href={item.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="case-study-link"
+                    >
+                      <span>Repository</span>
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

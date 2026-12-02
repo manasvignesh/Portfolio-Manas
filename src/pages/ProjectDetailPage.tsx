@@ -17,6 +17,13 @@ const ALL_CASES: ProjectCaseStudy[] = [
   ...MORE_WORK_PROJECTS,
 ];
 
+function getCasePreviewThumb(project: ProjectCaseStudy): string | undefined {
+  if (project.slug === 'pen-fight') {
+    return '/assets/projects/pen-fight/classroom-match.webp';
+  }
+  return project.screenshots[0]?.src ?? project.posterArt;
+}
+
 export function ProjectDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const index = ALL_CASES.findIndex((p) => p.slug === slug);
@@ -52,8 +59,19 @@ export function ProjectDetailPage() {
   }
 
   const prev = index > 0 ? ALL_CASES[index - 1] : null;
-  const next = index < ALL_CASES.length - 1 ? ALL_CASES[index + 1] : null;
+  const next = index < ALL_CASES.length - 1 ? ALL_CASES[index + 1] : ALL_CASES[0];
   const isLive = project.status === 'Live on Google Play';
+
+  const heroPrimaryShot = !project.video ? project.screenshots[0] : undefined;
+  const heroPoster = !project.video && !heroPrimaryShot ? project.posterArt : undefined;
+  const galleryShots =
+    heroPrimaryShot && project.screenshots.length > 1
+      ? project.screenshots.slice(1)
+      : heroPrimaryShot
+        ? []
+        : project.screenshots;
+
+  const nextThumb = getCasePreviewThumb(next);
 
   return (
     <>
@@ -122,6 +140,62 @@ export function ProjectDetailPage() {
             </div>
           </header>
 
+          {/* Container-wide Hero Media Band right under title */}
+          {(project.video || heroPrimaryShot || heroPoster) && (
+            <figure
+              className="case-hero-media"
+              style={
+                {
+                  '--case-accent': project.accentColor,
+                  viewTransitionName: `project-media-${project.slug}`,
+                } as React.CSSProperties
+              }
+            >
+              {project.video ? (
+                <>
+                  <video
+                    controls
+                    playsInline
+                    preload="none"
+                    width={960}
+                    height={540}
+                    poster={project.video.poster}
+                  >
+                    {project.video.webm && <source src={project.video.webm} type="video/webm" />}
+                    <source src={project.video.mp4} type="video/mp4" />
+                  </video>
+                  <figcaption>{project.video.caption}</figcaption>
+                </>
+              ) : heroPrimaryShot ? (
+                <>
+                  <div className="case-hero-media__stage">
+                    <img
+                      src={heroPrimaryShot.src}
+                      alt={heroPrimaryShot.alt}
+                      width={1200}
+                      height={720}
+                    />
+                  </div>
+                  <figcaption>{heroPrimaryShot.caption}</figcaption>
+                </>
+              ) : heroPoster ? (
+                <>
+                  <div className="case-hero-media__stage">
+                    <img
+                      src={heroPoster}
+                      alt={`${project.title} exhibition visual`}
+                      width={896}
+                      height={1200}
+                    />
+                  </div>
+                  <figcaption>
+                    {project.title} — {project.subtitle}
+                  </figcaption>
+                </>
+              ) : null}
+            </figure>
+          )}
+
           <div className="case-body-grid">
             <div className="case-prose">
               <section className="case-block">
@@ -148,7 +222,9 @@ export function ProjectDetailPage() {
             <aside className="case-sidebar" aria-label="Technical metadata">
               <div>
                 <h3>Project Status</h3>
-                <span className="status-chip">{project.status}</span>
+                <span className={`status-chip ${isLive ? 'status-chip--live' : ''}`}>
+                  {project.status}
+                </span>
               </div>
 
               <div>
@@ -179,7 +255,7 @@ export function ProjectDetailPage() {
             </section>
           )}
 
-          {(project.video || project.screenshots.length > 0) && (
+          {galleryShots.length > 0 && (
             <section aria-label="Project media evidence">
               <h2
                 className="font-mono-meta"
@@ -189,36 +265,8 @@ export function ProjectDetailPage() {
               </h2>
 
               <div className="case-media-grid">
-                {project.video && (
-                  <figure
-                    className="case-media-card"
-                    style={{ viewTransitionName: `project-media-${project.slug}` }}
-                  >
-                    <video
-                      controls
-                      playsInline
-                      preload="none"
-                      width={640}
-                      height={420}
-                      poster={project.video.poster}
-                    >
-                      {project.video.webm && <source src={project.video.webm} type="video/webm" />}
-                      <source src={project.video.mp4} type="video/mp4" />
-                    </video>
-                    <figcaption>{project.video.caption}</figcaption>
-                  </figure>
-                )}
-
-                {project.screenshots.map((shot, idx) => (
-                  <figure
-                    key={shot.src}
-                    className="case-media-card"
-                    style={
-                      !project.video && idx === 0
-                        ? { viewTransitionName: `project-media-${project.slug}` }
-                        : undefined
-                    }
-                  >
+                {galleryShots.map((shot) => (
+                  <figure key={shot.src} className="case-media-card">
                     <img src={shot.src} alt={shot.alt} width={800} height={600} loading="lazy" />
                     <figcaption>{shot.caption}</figcaption>
                   </figure>
@@ -227,27 +275,49 @@ export function ProjectDetailPage() {
             </section>
           )}
 
-          <nav className="case-pager" aria-label="Project navigation">
-            {prev ? (
-              <Link to={`/work/${prev.slug}`} viewTransition className="btn-ghost">
-                <ArrowLeft size={16} aria-hidden="true" />
-                <span>Previous: {prev.title}</span>
-              </Link>
-            ) : (
-              <span />
-            )}
+          <nav className="case-footer-nav" aria-label="Project navigation">
+            <div className="case-footer-nav__top">
+              {prev ? (
+                <Link to={`/work/${prev.slug}`} viewTransition className="btn-ghost">
+                  <ArrowLeft size={16} aria-hidden="true" />
+                  <span>Previous: {prev.title}</span>
+                </Link>
+              ) : (
+                <Link to="/work" viewTransition className="btn-ghost">
+                  <ArrowLeft size={16} aria-hidden="true" />
+                  <span>All Projects</span>
+                </Link>
+              )}
+            </div>
 
-            {next ? (
-              <Link to={`/work/${next.slug}`} viewTransition className="btn-primary">
-                <span>Next: {next.title}</span>
+            <Link
+              to={`/work/${next.slug}`}
+              viewTransition
+              className="case-next-card"
+              style={{ '--next-accent': next.accentColor } as React.CSSProperties}
+            >
+              <div className="case-next-card__copy">
+                <span className="case-next-card__eyebrow font-mono-meta">
+                  Next project · Case Study
+                </span>
+                <div className="case-next-card__title-row">
+                  <h2 className="case-next-card__title font-display">{next.title}</h2>
+                  <span className="status-chip">{next.status}</span>
+                </div>
+                <p className="case-next-card__desc">{next.shortDescription}</p>
+              </div>
+
+              {nextThumb && (
+                <div className="case-next-card__thumb">
+                  <img src={nextThumb} alt="" width={280} height={175} loading="lazy" />
+                </div>
+              )}
+
+              <span className="case-next-card__cta font-mono-meta">
+                <span>Read next</span>
                 <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            ) : (
-              <Link to="/work" viewTransition className="btn-primary">
-                <span>All Projects</span>
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            )}
+              </span>
+            </Link>
           </nav>
         </div>
       </main>

@@ -130,14 +130,38 @@ export function WorkspaceHub() {
   const [rainAudioOn, setRainAudioOn] = useState(false);
   const [cursorNorm, setCursorNorm] = useState({ x: 0.5, y: 0.5, px: 0, py: 0 });
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [monitorDiscover, setMonitorDiscover] = useState(false);
+  const hasPulsedRef = useRef(false);
 
   const isReduced = reducedMotion || contextReduced;
 
   const focusedId = activeId ?? pinnedId;
 
   useEffect(() => {
-    setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setReducedMotion(reduced);
+
+    let observer: IntersectionObserver | null = null;
+    let pulseTimer = 0;
+
+    if (!reduced && stageRef.current && !hasPulsedRef.current && 'IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting) && !hasPulsedRef.current) {
+            hasPulsedRef.current = true;
+            setMonitorDiscover(true);
+            pulseTimer = window.setTimeout(() => setMonitorDiscover(false), 2800);
+            observer?.disconnect();
+          }
+        },
+        { threshold: 0.35 }
+      );
+      observer.observe(stageRef.current);
+    }
+
     return () => {
+      observer?.disconnect();
+      if (pulseTimer) window.clearTimeout(pulseTimer);
       if (audioRef.current) {
         audioRef.current.ctx.close().catch(() => {});
         audioRef.current = null;
@@ -275,7 +299,9 @@ export function WorkspaceHub() {
   return (
     <section
       id="workspace"
-      className={`workspace-section is-lamp-${lampMode}`}
+      className={`workspace-section is-lamp-${lampMode} ${
+        monitorDiscover ? 'has-monitor-cue' : ''
+      }`}
       aria-labelledby="workspace-hub-heading"
     >
       <div className="workspace-panorama">

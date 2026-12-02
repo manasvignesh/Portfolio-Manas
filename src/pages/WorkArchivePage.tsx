@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useViewTransitionState } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import {
@@ -18,27 +18,127 @@ const ALL_PROJECTS: ProjectCaseStudy[] = [
 
 type FilterKey = 'all' | 'shipped' | 'prototypes' | 'research-hardware';
 
+interface ThumbFraming {
+  src?: string;
+  objectFit: 'cover' | 'contain';
+  objectPosition: string;
+  frameClass?: string;
+}
+
+function getThumbFraming(project: ProjectCaseStudy): ThumbFraming {
+  switch (project.slug) {
+    case 'breakpoint':
+      return {
+        src: project.screenshots[0]?.src,
+        objectFit: 'contain',
+        objectPosition: 'center center',
+        frameClass: 'archive-row__thumb--portrait-stage',
+      };
+    case 'pen-fight':
+      return {
+        src: '/assets/projects/pen-fight/classroom-match.webp',
+        objectFit: 'cover',
+        objectPosition: 'right center',
+      };
+    case 'vaak':
+      return {
+        src: project.screenshots[0]?.src,
+        objectFit: 'cover',
+        objectPosition: 'top center',
+      };
+    case 'beenhere':
+      return {
+        src: project.screenshots[0]?.src,
+        objectFit: 'cover',
+        objectPosition: 'center 18%',
+      };
+    case 'aara':
+    case 'event-management-system':
+    case 'retrosense':
+      return {
+        src: project.posterArt,
+        objectFit: 'cover',
+        objectPosition: 'center 24%',
+      };
+    default:
+      return {
+        src: project.screenshots[0]?.src ?? project.posterArt,
+        objectFit: 'cover',
+        objectPosition: 'center center',
+      };
+  }
+}
+
 function ArchiveRow({ project }: { project: ProjectCaseStudy }) {
   const to = `/work/${project.slug}`;
   const isTransitioning = useViewTransitionState(to);
-  const thumb =
-    project.screenshots[0]?.src ??
-    project.posterArt ??
-    (project.slug === 'pen-fight' ? '/assets/projects/pen-fight/classroom-match.webp' : undefined);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [previewPlaying, setPreviewPlaying] = useState(false);
+
+  const framing = getThumbFraming(project);
   const isLive = project.status === 'Live on Google Play';
 
+  const startPreview = () => {
+    if (!project.video || !videoRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setPreviewPlaying(true);
+    videoRef.current.currentTime = 0;
+    videoRef.current.play().catch(() => {
+      setPreviewPlaying(false);
+    });
+  };
+
+  const stopPreview = () => {
+    setPreviewPlaying(false);
+    if (videoRef.current) {
+      videoRef.current.pause();
+    }
+  };
+
   return (
-    <article className="archive-row">
+    <article
+      className="archive-row"
+      onMouseEnter={startPreview}
+      onMouseLeave={stopPreview}
+      onFocus={startPreview}
+      onBlur={stopPreview}
+    >
       <Link
         to={to}
         viewTransition
-        className="archive-row__thumb"
+        className={`archive-row__thumb ${framing.frameClass ?? ''}`}
         style={isTransitioning ? { viewTransitionName: `project-media-${project.slug}` } : undefined}
       >
-        {thumb ? (
-          <img src={thumb} alt={project.title} width={640} height={400} loading="lazy" />
+        {framing.src ? (
+          <img
+            src={framing.src}
+            alt={project.title}
+            width={640}
+            height={400}
+            loading="lazy"
+            style={{
+              objectFit: framing.objectFit,
+              objectPosition: framing.objectPosition,
+            }}
+          />
         ) : (
           <span className="archive-row__placeholder">{project.title}</span>
+        )}
+
+        {project.video && (
+          <video
+            ref={videoRef}
+            className={`archive-row__video ${previewPlaying ? 'is-playing' : ''}`}
+            muted
+            loop
+            playsInline
+            preload="none"
+            poster={framing.src ?? project.video.poster}
+            aria-hidden="true"
+          >
+            {project.video.webm && <source src={project.video.webm} type="video/webm" />}
+            <source src={project.video.mp4} type="video/mp4" />
+          </video>
         )}
       </Link>
 

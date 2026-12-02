@@ -1,6 +1,7 @@
+import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
-import { RESEARCH_AND_OPEN_SOURCE } from '../data/portfolio';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { RESEARCH_AND_OPEN_SOURCE, type ResearchItem } from '../data/portfolio';
 import './Sections.css';
 
 interface ResearchOpenSourceSectionProps {
@@ -8,11 +9,75 @@ interface ResearchOpenSourceSectionProps {
   headingLevel?: 'h1' | 'h2';
 }
 
+function ResearchCard({ entry }: { entry: ResearchItem }) {
+  const [expanded, setExpanded] = useState(false);
+  const bodyId = useId();
+  const visibleApproach = expanded ? entry.approach : entry.approach.slice(0, 2);
+
+  return (
+    <article className="research-entry">
+      <div id={bodyId}>
+        <p className="research-entry__kind">
+          {entry.kind} · {entry.status}
+        </p>
+        <h3 className="research-entry__title">{entry.title}</h3>
+        <p className={`research-entry__summary ${expanded ? 'is-expanded' : ''}`}>
+          {entry.summary}
+        </p>
+        <ul className="research-entry__bullets">
+          {visibleApproach.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+
+        <button
+          type="button"
+          className="research-entry__toggle font-mono-meta"
+          aria-expanded={expanded}
+          aria-controls={bodyId}
+          onClick={() => setExpanded((prev) => !prev)}
+        >
+          <span>{expanded ? 'Show less' : 'Read more'}</span>
+          <ChevronDown
+            size={13}
+            aria-hidden="true"
+            className={expanded ? 'is-rotated' : undefined}
+          />
+        </button>
+      </div>
+
+      <div className="research-entry__links">
+        {entry.links.map((link) =>
+          link.href.startsWith('/') ? (
+            <Link key={link.href} to={link.href} viewTransition className="case-study-link">
+              <span>{link.label}</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+          ) : (
+            <a
+              key={link.href}
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="case-study-link"
+            >
+              <span>{link.label}</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          )
+        )}
+      </div>
+    </article>
+  );
+}
+
 export function ResearchOpenSourceSection({
   compact = false,
   headingLevel = 'h2',
 }: ResearchOpenSourceSectionProps) {
   const HeadingTag = headingLevel;
+  const entries = compact ? RESEARCH_AND_OPEN_SOURCE.slice(0, 1) : RESEARCH_AND_OPEN_SOURCE;
+
   return (
     <section
       id="research"
@@ -40,44 +105,9 @@ export function ResearchOpenSourceSection({
           )}
         </div>
 
-        <div className="research-grid">
-          {RESEARCH_AND_OPEN_SOURCE.map((entry) => (
-            <article key={entry.id} className="research-entry">
-              <div>
-                <p className="research-entry__kind">
-                  {entry.kind} · {entry.status}
-                </p>
-                <h3 className="research-entry__title">{entry.title}</h3>
-                <p className="research-entry__summary">{entry.summary}</p>
-                <ul className="research-entry__bullets">
-                  {entry.approach.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="research-entry__links">
-                {entry.links.map((link) =>
-                  link.href.startsWith('/') ? (
-                    <Link key={link.href} to={link.href} viewTransition className="case-study-link">
-                      <span>{link.label}</span>
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </Link>
-                  ) : (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="case-study-link"
-                    >
-                      <span>{link.label}</span>
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </a>
-                  )
-                )}
-              </div>
-            </article>
+        <div className={`research-grid ${entries.length === 1 ? 'research-grid--single' : ''}`}>
+          {entries.map((entry) => (
+            <ResearchCard key={entry.id} entry={entry} />
           ))}
         </div>
       </div>

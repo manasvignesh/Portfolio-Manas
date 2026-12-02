@@ -675,6 +675,52 @@
   display: none;
 }
 
+.workspace-section.has-monitor-cue .workspace-hotspot--monitor .workspace-hotspot__pip {
+  display: block;
+  left: 16px;
+  top: 16px;
+  opacity: 0;
+  background: var(--amber-tungsten);
+  animation: monitorDiscoverPip 2.6s var(--ease-cinema) 1 both;
+}
+
+.workspace-section.has-monitor-cue .desk-monitor-shimmer {
+  animation: monitorDiscoverBorder 2.6s var(--ease-cinema) 1 both;
+}
+
+@keyframes monitorDiscoverPip {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.35);
+    box-shadow: 0 0 0 8px rgba(213, 139, 67, 0.28), 0 0 18px rgba(255, 23, 29, 0.55);
+  }
+  60% {
+    opacity: 0.9;
+    transform: scale(1.05);
+    box-shadow: 0 0 0 4px rgba(213, 139, 67, 0.14);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes monitorDiscoverBorder {
+  0%,
+  100% {
+    border-color: transparent;
+    box-shadow: none;
+  }
+  32% {
+    border-color: rgba(213, 139, 67, 0.62);
+    box-shadow: 0 0 26px rgba(213, 139, 67, 0.24);
+  }
+}
+
 .workspace-stage:hover .workspace-hotspot__pip {
   opacity: 0.85;
 }
@@ -742,10 +788,10 @@
   z-index: 3;
   background: linear-gradient(
       95deg,
-      rgba(12, 14, 19, 0.94) 0%,
-      rgba(12, 14, 19, 0.84) 19%,
-      rgba(12, 14, 19, 0.45) 32%,
-      rgba(12, 14, 19, 0) 45%
+      rgba(9, 11, 16, 0.98) 0%,
+      rgba(9, 11, 16, 0.92) 19%,
+      rgba(10, 12, 17, 0.62) 30%,
+      rgba(10, 12, 17, 0) 43%
     ),
     linear-gradient(
       to bottom,
@@ -776,7 +822,7 @@
 
 .workspace-copy {
   pointer-events: auto;
-  max-width: 345px;
+  max-width: 298px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -784,13 +830,13 @@
 
 .workspace-eyebrow {
   margin: 0 0 0.45rem;
-  font-size: 0.74rem;
-  color: rgba(224, 221, 215, 0.8);
+  font-size: 0.72rem;
+  color: rgba(224, 221, 215, 0.84);
 }
 
 .workspace-title {
   margin: 0;
-  font-size: clamp(2.8rem, 4.9vw, 4.45rem);
+  font-size: clamp(2.4rem, 3.85vw, 3.75rem);
   line-height: 0.92;
   white-space: nowrap;
   transform: skewX(-6deg);
