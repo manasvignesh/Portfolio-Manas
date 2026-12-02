@@ -1,15 +1,47 @@
 import { useEffect, useState } from 'react';
-import { Compass, Code2, Gamepad2, Globe, Lock, Terminal } from 'lucide-react';
+import { Code2, Compass, Gamepad2, Terminal } from 'lucide-react';
 import { formatISTTime } from '../lib/formatIst';
+import { ScreenBrowser, type BrowserTabPreset } from './ScreenBrowser';
 import './MonitorScreen.css';
 
 interface MonitorScreenProps {
   isHovered: boolean;
+  isInteracting: boolean;
+  onActivate: () => void;
+  onDeactivate: () => void;
+  onHoverChange: (hovered: boolean) => void;
 }
 
-const FILTER_CHIPS = ['All', 'Startups', 'Tech', 'AI & ML'] as const;
+const MONITOR_PRESETS: readonly BrowserTabPreset[] = [
+  {
+    id: 'breakpoint-live',
+    label: 'Breakpoint',
+    url: 'https://breakpoint-sigma.vercel.app/',
+  },
+  {
+    id: 'pen-fight',
+    label: 'Pen Fight',
+    url: 'https://pen-fight-aura-wars.manasvig43.workers.dev/',
+  },
+  {
+    id: 'cie-daily',
+    label: 'CIE Daily',
+    url: 'https://cie-daily-website.vercel.app/',
+  },
+  {
+    id: 'wiki',
+    label: 'Wiki',
+    url: 'https://en.wikipedia.org/wiki/Software_engineering',
+  },
+];
 
-export function MonitorScreen({ isHovered }: MonitorScreenProps) {
+export function MonitorScreen({
+  isHovered,
+  isInteracting,
+  onActivate,
+  onDeactivate,
+  onHoverChange,
+}: MonitorScreenProps) {
   const [istTime, setIstTime] = useState<string>(formatISTTime);
 
   useEffect(() => {
@@ -19,115 +51,38 @@ export function MonitorScreen({ isHovered }: MonitorScreenProps) {
 
   return (
     <div
-      className={`desk-monitor-screen ${isHovered ? 'is-hovered' : ''}`}
-      aria-hidden="true"
+      className={`desk-monitor-screen ${isHovered ? 'is-hovered' : ''} ${
+        isInteracting ? 'is-interacting' : ''
+      }`}
+      onMouseEnter={() => onHoverChange(true)}
+      onMouseLeave={() => onHoverChange(false)}
     >
       <div className="monitor-os">
-        {/* Browser window + integrated terminal desktop */}
-        <div className="monitor-desktop">
-          <div className="monitor-browser">
-            <div className="monitor-browser__chrome">
-              <div className="monitor-traffic" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </div>
-              <div className="monitor-tab">
-                <Globe size={11} strokeWidth={2.1} />
-                <span>Breakpoint · Discover</span>
-              </div>
-            </div>
-            <div className="monitor-browser__address">
-              <div className="monitor-url">
-                <Lock size={10} strokeWidth={2} />
-                <span>breakpoint.app/discover</span>
-              </div>
-            </div>
-
-            <div className="monitor-discover">
-              <div className="monitor-discover__head">
-                <div className="monitor-discover__brand">
-                  <span className="monitor-discover__title">Discover</span>
-                  <span className="monitor-discover__dot" />
-                </div>
-                <span className="monitor-discover__wordmark">BREAKPOINT</span>
-              </div>
-
-              <div className="monitor-chips">
-                {FILTER_CHIPS.map((chip, idx) => (
-                  <span
-                    key={chip}
-                    className={`monitor-chip ${idx === 0 ? 'is-active' : ''}`}
-                  >
-                    {chip}
-                  </span>
-                ))}
-              </div>
-
-              <div className="monitor-cards">
-                <article className="monitor-featured-card">
-                  <div className="monitor-featured-card__thumb">
-                    <img
-                      src="/assets/projects/breakpoint/screen-2.webp"
-                      alt=""
-                      width={120}
-                      height={120}
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="monitor-featured-card__body">
-                    <span className="monitor-featured-card__tag">FEATURED BRIEF · STARTUPS</span>
-                    <strong className="monitor-featured-card__headline">
-                      DocPharma Raises $2M
-                    </strong>
-                    <span className="monitor-featured-card__meta">2 min brief · Swipe</span>
-                  </div>
-                </article>
-
-                <article className="monitor-mini-card">
-                  <span className="monitor-mini-card__tag">AI &amp; ML</span>
-                  <strong className="monitor-mini-card__title">20-Second Tech Briefs</strong>
-                </article>
-              </div>
-            </div>
-          </div>
-
-          <aside className="monitor-terminal">
-            <div className="monitor-terminal__head">
-              <Terminal size={11} strokeWidth={2} />
-              <span>zsh · build</span>
-            </div>
-            <div className="monitor-terminal__body">
-              <div className="monitor-term-line">
-                <span className="is-cmd">$ typecheck</span>
-                <span className="is-ok">✓</span>
-              </div>
-              <div className="monitor-term-line">
-                <span className="is-cmd">$ lint</span>
-                <span className="is-ok">✓</span>
-              </div>
-              <div className="monitor-term-line">
-                <span className="is-cmd">$ vite build</span>
-                <span className="is-ok">✓</span>
-              </div>
-              <div className="monitor-term-meta">✓ dist/ built</div>
-            </div>
-          </aside>
+        <div className="monitor-browser-slot">
+          <ScreenBrowser
+            variant="monitor"
+            presets={MONITOR_PRESETS}
+            virtualWidth={1120}
+            isInteracting={isInteracting}
+            onActivate={onActivate}
+            onDeactivate={onDeactivate}
+            titlePrefix="Main Monitor"
+          />
         </div>
 
         {/* Bottom OS taskbar strip anchored clear of the foreground laptop corner */}
-        <footer className="monitor-taskbar">
+        <footer className="monitor-taskbar" aria-hidden="true">
           <div className="monitor-taskbar__icons">
-            <span className="monitor-task-icon is-running" title="Breakpoint">
+            <span className="monitor-task-icon is-running">
               <Compass size={11} strokeWidth={2.1} />
             </span>
-            <span className="monitor-task-icon" title="Code">
+            <span className="monitor-task-icon">
               <Code2 size={11} strokeWidth={2} />
             </span>
-            <span className="monitor-task-icon" title="Terminal">
+            <span className="monitor-task-icon">
               <Terminal size={11} strokeWidth={2} />
             </span>
-            <span className="monitor-task-icon" title="Pen Fight">
+            <span className="monitor-task-icon">
               <Gamepad2 size={11} strokeWidth={2} />
             </span>
             <span className="monitor-taskbar__workspace">AFTER HOURS</span>
@@ -140,9 +95,9 @@ export function MonitorScreen({ isHovered }: MonitorScreenProps) {
       </div>
 
       {/* Diegetic display realism layers: glass reflection, vignette & faint scanlines */}
-      <div className="monitor-realism-scanlines" />
-      <div className="monitor-realism-reflection" />
-      <div className="monitor-realism-vignette" />
+      <div className="monitor-realism-scanlines" aria-hidden="true" />
+      <div className="monitor-realism-reflection" aria-hidden="true" />
+      <div className="monitor-realism-vignette" aria-hidden="true" />
     </div>
   );
 }

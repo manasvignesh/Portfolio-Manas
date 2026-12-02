@@ -67,7 +67,12 @@ export function LenisProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (reducedMotion) {
+    const isEmbed =
+      typeof window !== 'undefined' &&
+      (window.self !== window.top ||
+        new URLSearchParams(window.location.search).get('embed') === '1');
+
+    if (reducedMotion || isEmbed) {
       lenisRef.current?.destroy();
       lenisRef.current = null;
       setLenis(null);

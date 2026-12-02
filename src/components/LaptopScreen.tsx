@@ -1,11 +1,15 @@
 import { useMemo } from 'react';
 import { computeQuadMatrix3d, type Point2D } from '../lib/homography';
+import { ScreenBrowser, type BrowserTabPreset } from './ScreenBrowser';
 import './LaptopScreen.css';
 
 interface LaptopScreenProps {
   stageSize: { width: number; height: number };
   isHovered: boolean;
-  reducedMotion: boolean;
+  isInteracting: boolean;
+  onActivate: () => void;
+  onDeactivate: () => void;
+  onHoverChange: (hovered: boolean) => void;
 }
 
 /**
@@ -19,7 +23,37 @@ const LAPTOP_QUAD_FRAC: readonly [Point2D, Point2D, Point2D, Point2D] = [
   { x: 951 / 1376, y: 612 / 768 },
 ];
 
-export function LaptopScreen({ stageSize, isHovered, reducedMotion }: LaptopScreenProps) {
+const LAPTOP_PRESETS: readonly BrowserTabPreset[] = [
+  {
+    id: 'pen-fight',
+    label: 'Pen Fight',
+    url: 'https://pen-fight-aura-wars.manasvig43.workers.dev/',
+  },
+  {
+    id: 'breakpoint-live',
+    label: 'Breakpoint',
+    url: 'https://breakpoint-sigma.vercel.app/',
+  },
+  {
+    id: 'experiments',
+    label: 'Labs',
+    url: '/experiments?embed=1',
+  },
+  {
+    id: 'wiki',
+    label: 'Wiki',
+    url: 'https://en.wikipedia.org/wiki/Computer_science',
+  },
+];
+
+export function LaptopScreen({
+  stageSize,
+  isHovered,
+  isInteracting,
+  onActivate,
+  onDeactivate,
+  onHoverChange,
+}: LaptopScreenProps) {
   const { elWidth, elHeight, matrix } = useMemo(() => {
     const w = Math.max(200, Math.round(stageSize.width * 0.168));
     const h = Math.max(142, Math.round(stageSize.height * 0.215));
@@ -39,86 +73,32 @@ export function LaptopScreen({ stageSize, isHovered, reducedMotion }: LaptopScre
   return (
     <div
       className={`desk-laptop-screen ${isHovered ? 'is-hovered' : ''} ${
-        reducedMotion ? 'is-reduced' : ''
+        isInteracting ? 'is-interacting' : ''
       }`}
-      aria-hidden="true"
+      onMouseEnter={() => onHoverChange(true)}
+      onMouseLeave={() => onHoverChange(false)}
       style={{
         width: `${elWidth}px`,
         height: `${elHeight}px`,
         transform: matrix,
       }}
     >
-      <div className="laptop-ide">
-        <header className="laptop-ide__tabs">
-          <div className="laptop-ide__dots">
-            <span />
-            <span />
-            <span />
-          </div>
-          <span className="laptop-ide__tab is-active">flickPhysics.ts</span>
-          <span className="laptop-ide__tab">discoverFeed.ts</span>
-        </header>
-
-        <div className="laptop-ide__code">
-          <div className="laptop-code-row">
-            <span className="lc-num">1</span>
-            <span className="lc-src lc-com">// Pen Fight · Matter.js</span>
-          </div>
-          <div className="laptop-code-row">
-            <span className="lc-num">2</span>
-            <span className="lc-src">
-              <span className="lc-kw">const</span> p ={' '}
-              <span className="lc-fn">min</span>(<span className="lc-lit">18</span>, d *{' '}
-              <span className="lc-lit">0.21</span>)
-            </span>
-          </div>
-          <div className="laptop-code-row">
-            <span className="lc-num">3</span>
-            <span className="lc-src">
-              Body.<span className="lc-fn">applyForce</span>(pen, tip, {'{'}
-            </span>
-          </div>
-          <div className="laptop-code-row">
-            <span className="lc-num">4</span>
-            <span className="lc-src">
-              {'  '}x: nx * p, y: ny * p {'}'})
-            </span>
-          </div>
-
-          <div className="laptop-code-divider">
-            <span>discoverFeed.ts · Breakpoint</span>
-          </div>
-
-          <div className="laptop-code-row">
-            <span className="lc-num">5</span>
-            <span className="lc-src">
-              <span className="lc-kw">const</span> q ={' '}
-              <span className="lc-fn">query</span>(
-            </span>
-          </div>
-          <div className="laptop-code-row">
-            <span className="lc-num">6</span>
-            <span className="lc-src">
-              {'  '}<span className="lc-fn">collection</span>(db,{' '}
-              <span className="lc-str">&apos;briefs&apos;</span>),
-            </span>
-          </div>
-          <div className="laptop-code-row">
-            <span className="lc-num">7</span>
-            <span className="lc-src">
-              {'  '}<span className="lc-fn">where</span>(
-              <span className="lc-str">&apos;topic&apos;</span>,{' '}
-              <span className="lc-str">&apos;==&apos;</span>, tab))
-              <span className="laptop-cursor" />
-            </span>
-          </div>
-        </div>
+      <div className="laptop-browser-slot">
+        <ScreenBrowser
+          variant="laptop"
+          presets={LAPTOP_PRESETS}
+          virtualWidth={780}
+          isInteracting={isInteracting}
+          onActivate={onActivate}
+          onDeactivate={onDeactivate}
+          titlePrefix="Dev Laptop"
+        />
       </div>
 
       {/* Diegetic laptop display glass realism: scanlines, reflection & bezel vignette */}
-      <div className="laptop-realism-scanlines" />
-      <div className="laptop-realism-reflection" />
-      <div className="laptop-realism-vignette" />
+      <div className="laptop-realism-scanlines" aria-hidden="true" />
+      <div className="laptop-realism-reflection" aria-hidden="true" />
+      <div className="laptop-realism-vignette" aria-hidden="true" />
     </div>
   );
 }

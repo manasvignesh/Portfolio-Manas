@@ -102,6 +102,10 @@ export function WorkspaceHub() {
   const audioRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
+  const [activeBrowser, setActiveBrowser] = useState<'monitor' | 'laptop' | null>(null);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window === 'undefined' ? true : window.matchMedia('(min-width: 961px)').matches
+  );
   const [stageSize, setStageSize] = useState({ width: 1440, height: 804 });
   const [rainAudioOn, setRainAudioOn] = useState(false);
   const [cursorNorm, setCursorNorm] = useState({ x: 0.5, y: 0.5, px: 0, py: 0 });
@@ -109,9 +113,40 @@ export function WorkspaceHub() {
   const [monitorDiscover, setMonitorDiscover] = useState(false);
   const hasPulsedRef = useRef(false);
 
+  const isEmbedded = typeof window !== 'undefined' && window.self !== window.top;
   const isReduced = reducedMotion || contextReduced;
 
   const focusedId = activeId ?? pinnedId;
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 961px)');
+    const syncDesktop = () => setIsDesktop(mq.matches);
+    syncDesktop();
+    mq.addEventListener?.('change', syncDesktop);
+    return () => mq.removeEventListener?.('change', syncDesktop);
+  }, []);
+
+  useEffect(() => {
+    if (!activeBrowser) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveBrowser(null);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target;
+      if (
+        target instanceof Element &&
+        !target.closest('.desk-monitor-screen, .desk-laptop-screen')
+      ) {
+        setActiveBrowser(null);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [activeBrowser]);
 
   useLayoutEffect(() => {
     const el = depthFrameRef.current;
@@ -251,7 +286,7 @@ export function WorkspaceHub() {
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reducedMotion || !stageRef.current) return;
+    if (reducedMotion || activeBrowser !== null || !stageRef.current) return;
     const rect = stageRef.current.getBoundingClientRect();
     const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
     const y = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
@@ -373,23 +408,51 @@ export function WorkspaceHub() {
 
             {/* Ambient screen light spill onto wall, keyboard, and laptop deck */}
             <div
-              className={`desk-monitor-spill ${focusedId === 'monitor' ? 'is-hovered' : ''}`}
+              className={`desk-monitor-spill ${
+                focusedId === 'monitor' || activeBrowser === 'monitor' ? 'is-hovered' : ''
+              }`}
               aria-hidden="true"
             />
             <div
-              className={`desk-laptop-spill ${focusedId === 'laptop' ? 'is-hovered' : ''}`}
+              className={`desk-laptop-spill ${
+                focusedId === 'laptop' || activeBrowser === 'laptop' ? 'is-hovered' : ''
+              }`}
               aria-hidden="true"
             />
 
-            {/* Real HTML/CSS overlay: Live Monitor Screen (Discover + Terminal + Taskbar) */}
-            <MonitorScreen isHovered={focusedId === 'monitor'} />
+            {/* Live embedded interactive browsers inside PC Monitor and Dev Laptop */}
+            {isDesktop && !isEmbedded && (
+              <>
+                <MonitorScreen
+                  isHovered={focusedId === 'monitor'}
+                  isInteracting={activeBrowser === 'monitor'}
+                  onActivate={() => {
+                    setActiveBrowser('monitor');
+                    setPinnedId('monitor');
+                  }}
+                  onDeactivate={() => setActiveBrowser(null)}
+                  onHoverChange={(hovered) =>
+                    setActiveId((prev) =>
+                      hovered ? 'monitor' : prev === 'monitor' ? null : prev
+                    )
+                  }
+                />
 
-            {/* Real HTML/CSS overlay: Perspective-matched Dev Laptop IDE */}
-            <LaptopScreen
-              stageSize={stageSize}
-              isHovered={focusedId === 'laptop'}
-              reducedMotion={isReduced}
-            />
+                <LaptopScreen
+                  stageSize={stageSize}
+                  isHovered={focusedId === 'laptop'}
+                  isInteracting={activeBrowser === 'laptop'}
+                  onActivate={() => {
+                    setActiveBrowser('laptop');
+                    setPinnedId('laptop');
+                  }}
+                  onDeactivate={() => setActiveBrowser(null)}
+                  onHoverChange={(hovered) =>
+                    setActiveId((prev) => (hovered ? 'laptop' : prev === 'laptop' ? null : prev))
+                  }
+                />
+              </>
+            )}
 
             {/* Real ink sketch annotations that clarify on open notebook pages */}
             <div
@@ -455,48 +518,53 @@ export function WorkspaceHub() {
 
             {/* Subtle screen glow rims replacing harsh debug rectangles */}
             <div
-              className={`desk-monitor-shimmer ${focusedId === 'monitor' ? 'is-highlighted' : ''}`}
+              className={`desk-monitor-shimmer ${
+                focusedId === 'monitor' || activeBrowser === 'monitor' ? 'is-highlighted' : ''
+              }`}
               aria-hidden="true"
             />
             <div
-              className={`desk-laptop-shimmer ${focusedId === 'laptop' ? 'is-highlighted' : ''}`}
+              className={`desk-laptop-shimmer ${
+                focusedId === 'laptop' || activeBrowser === 'laptop' ? 'is-highlighted' : ''
+              }`}
               aria-hidden="true"
             />
 
-            {/* Accessible interactive hotspot hitboxes — zero debug rectangles on hover */}
-            {WORKSPACE_HOTSPOTS.map((spot) => {
-              const isActive = focusedId === spot.id;
-              // Leave monitor bottom-center clear of screen switcher buttons when monitor is awake
-              return (
-                <button
-                  key={spot.id}
-                  type="button"
-                  className={`workspace-hotspot workspace-hotspot--${spot.id} ${
-                    isActive ? 'is-active' : ''
-                  }`}
-                  style={{
-                    left: `${spot.xPercent}%`,
-                    top: `${spot.yPercent}%`,
-                    width: `${spot.widthPercent}%`,
-                    height: `${spot.heightPercent}%`,
-                  }}
-                  aria-label={`${spot.objectLabel}: open ${spot.destinationLabel}`}
-                  onMouseEnter={() => setActiveId(spot.id)}
-                  onFocus={() => setActiveId(spot.id)}
-                  onBlur={() => setActiveId((prev) => (prev === spot.id ? null : prev))}
-                  onClick={() => goToHotspot(spot)}
-                >
-                  <span className="workspace-hotspot__pip" aria-hidden="true" />
-                  <span className="workspace-hotspot__pill">
-                    <span className="workspace-hotspot__obj">{spot.objectLabel}</span>
-                    <span className="workspace-hotspot__sep" aria-hidden="true">
-                      &rarr;
+            {/* Accessible interactive hotspot hitboxes for surrounding desk objects (PC & laptop host live browsers directly) */}
+            {WORKSPACE_HOTSPOTS.filter((spot) => spot.id !== 'monitor' && spot.id !== 'laptop').map(
+              (spot) => {
+                const isActive = focusedId === spot.id;
+                return (
+                  <button
+                    key={spot.id}
+                    type="button"
+                    className={`workspace-hotspot workspace-hotspot--${spot.id} ${
+                      isActive ? 'is-active' : ''
+                    }`}
+                    style={{
+                      left: `${spot.xPercent}%`,
+                      top: `${spot.yPercent}%`,
+                      width: `${spot.widthPercent}%`,
+                      height: `${spot.heightPercent}%`,
+                    }}
+                    aria-label={`${spot.objectLabel}: open ${spot.destinationLabel}`}
+                    onMouseEnter={() => setActiveId(spot.id)}
+                    onFocus={() => setActiveId(spot.id)}
+                    onBlur={() => setActiveId((prev) => (prev === spot.id ? null : prev))}
+                    onClick={() => goToHotspot(spot)}
+                  >
+                    <span className="workspace-hotspot__pip" aria-hidden="true" />
+                    <span className="workspace-hotspot__pill">
+                      <span className="workspace-hotspot__obj">{spot.objectLabel}</span>
+                      <span className="workspace-hotspot__sep" aria-hidden="true">
+                        &rarr;
+                      </span>
+                      <span className="workspace-hotspot__dest">{spot.destinationLabel}</span>
                     </span>
-                    <span className="workspace-hotspot__dest">{spot.destinationLabel}</span>
-                  </span>
-                </button>
-              );
-            })}
+                  </button>
+                );
+              }
+            )}
           </div>
 
           <div className="workspace-stage-scrim" aria-hidden="true" />
@@ -603,7 +671,7 @@ export function WorkspaceHub() {
                 </div>
               ) : (
                 <p className="workspace-inspector__hint">
-                  Hover the monitor, laptop, lamp, Polaroids, books or controller — click to enter.
+                  Hover the desk or click the PC monitor &amp; laptop screens to browse live sites inside.
                 </p>
               )}
             </div>

@@ -2,202 +2,59 @@
   position: absolute;
   left: 0;
   top: 0;
-  z-index: 5;
+  z-index: 7;
   transform-origin: 0 0;
-  pointer-events: none;
+  pointer-events: auto;
   overflow: hidden;
   border-radius: 5px 5px 2px 2px;
   background: linear-gradient(175deg, #0b0f18 0%, #090c14 100%);
-  filter: brightness(0.95) contrast(1.04);
+  filter: brightness(0.96) contrast(1.04);
   box-shadow: inset 0 0 12px rgba(4, 6, 12, 0.85);
   transition: filter 220ms ease;
 }
 
-.desk-laptop-screen.is-hovered {
-  filter: brightness(1.1) contrast(1.05);
+.desk-laptop-screen.is-hovered,
+.desk-laptop-screen.is-interacting {
+  filter: brightness(1.09) contrast(1.05);
 }
 
-.laptop-ide {
+.laptop-browser-slot {
   width: 100%;
   height: 100%;
+  padding: 1.5%;
   display: flex;
-  flex-direction: column;
-  font-family: var(--font-mono);
-  color: #dbe4f3;
-}
-
-.laptop-ide__tabs {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 6px;
-  background: #121723;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  flex-shrink: 0;
-}
-
-.laptop-ide__dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 2.5px;
-  margin-right: 2px;
-  flex-shrink: 0;
-}
-
-.laptop-ide__dots span {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-}
-
-.laptop-ide__dots span:nth-child(1) {
-  background: rgba(255, 95, 87, 0.78);
-}
-
-.laptop-ide__dots span:nth-child(2) {
-  background: rgba(254, 188, 46, 0.78);
-}
-
-.laptop-ide__dots span:nth-child(3) {
-  background: rgba(40, 200, 64, 0.78);
-}
-
-.laptop-ide__tab {
-  padding: 1.5px 5px;
-  border-radius: 3px;
-  font-size: clamp(8.5px, 0.65cqw, 10.5px);
-  line-height: 1.15;
-  color: rgba(203, 213, 225, 0.62);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.laptop-ide__tab.is-active {
-  background: #0b0f18;
-  color: #f8fafc;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-bottom-color: rgba(213, 139, 67, 0.65);
-}
-
-.laptop-ide__code {
-  flex: 1;
-  min-height: 0;
-  padding: 4px 6px 6px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.08), transparent 60%), #0a0e16;
-}
-
-.laptop-code-row {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: clamp(9px, 0.7cqw, 11.4px);
-  line-height: 1.24;
-  white-space: pre;
-}
-
-.lc-num {
-  width: 10px;
-  text-align: right;
-  color: rgba(148, 163, 184, 0.48);
-  user-select: none;
-  flex-shrink: 0;
-}
-
-.lc-src {
-  color: #e2e8f0;
-  min-width: 0;
-}
-
-.lc-com {
-  color: #7c8aa1;
-}
-
-.lc-kw {
-  color: #c084fc;
-}
-
-.lc-fn {
-  color: #60a5fa;
-}
-
-.lc-str {
-  color: #f59e0b;
-}
-
-.lc-lit {
-  color: #38bdf8;
-}
-
-.laptop-code-divider {
-  margin-block: 1px;
-  padding: 1px 0 1px 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  background: rgba(213, 139, 67, 0.08);
-  font-size: clamp(8px, 0.6cqw, 9.8px);
-  line-height: 1.2;
-  color: #eab377;
-  white-space: nowrap;
-}
-
-.laptop-cursor {
-  display: inline-block;
-  width: 4px;
-  height: 0.92em;
-  margin-left: 2px;
-  vertical-align: -0.1em;
-  background: #ff6a3f;
-  animation: laptopCursorBlink 1.05s steps(2, start) infinite;
-}
-
-.desk-laptop-screen.is-reduced .laptop-cursor {
-  animation: none;
-  opacity: 0.9;
-}
-
-@keyframes laptopCursorBlink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
 }
 
 .laptop-realism-scanlines {
   position: absolute;
   inset: 0;
+  z-index: 6;
   pointer-events: none;
-  opacity: 0.3;
+  opacity: 0.16;
   background: repeating-linear-gradient(
     to bottom,
     transparent 0px,
     transparent 2px,
-    rgba(255, 255, 255, 0.025) 2px,
-    rgba(255, 255, 255, 0.025) 3px
+    rgba(255, 255, 255, 0.03) 2px,
+    rgba(255, 255, 255, 0.03) 3px
   );
 }
 
 .laptop-realism-reflection {
   position: absolute;
   inset: 0;
+  z-index: 6;
   pointer-events: none;
   mix-blend-mode: screen;
   background:
     radial-gradient(
       ellipse 36% 60% at 94% 48%,
-      rgba(225, 165, 102, 0.12) 0%,
+      rgba(225, 165, 102, 0.11) 0%,
       transparent 74%
     ),
     linear-gradient(
       125deg,
-      rgba(255, 255, 255, 0.095) 0%,
+      rgba(255, 255, 255, 0.09) 0%,
       rgba(255, 255, 255, 0.02) 30%,
       transparent 54%
     );
@@ -206,18 +63,12 @@
 .laptop-realism-vignette {
   position: absolute;
   inset: 0;
+  z-index: 6;
   pointer-events: none;
   background: radial-gradient(
     ellipse 86% 84% at 50% 48%,
-    transparent 58%,
-    rgba(3, 5, 10, 0.58) 100%
+    transparent 60%,
+    rgba(3, 5, 10, 0.56) 100%
   );
   box-shadow: inset 0 0 8px rgba(3, 5, 10, 0.8);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .laptop-cursor {
-    animation: none;
-    opacity: 0.9;
-  }
 }
