@@ -171,7 +171,7 @@
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 108 108' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='hg'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.94' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23hg)'/%3E%3C/svg%3E");
 }
 
-/* Deep lens vignette anchoring all corners into obsidian black */
+/* Deep lens vignette anchoring all corners into obsidian black and melting smoothly into #workspace */
 .hero-vignette {
   position: absolute;
   inset: 0;
@@ -184,7 +184,8 @@
       to bottom,
       rgba(6, 7, 10, 0.68) 0%,
       transparent 16%,
-      transparent 76%,
+      transparent 66%,
+      rgba(16, 17, 22, 0.72) 88%,
       var(--bg-midnight) 100%
     );
 }
@@ -551,8 +552,9 @@
   .hero-screen {
     --hero-top-pad: 0;
     --hero-title-size: clamp(4.8rem, 21vw, 7.6rem);
+    min-height: 100svh;
     padding-bottom: 3rem;
-    align-items: center;
+    align-content: center;
   }
 
   .hero-grid {
@@ -645,11 +647,43 @@
   }
 }
 
+@media (min-width: 541px) and (max-width: 960px) {
+  .hero-title-layer {
+    text-align: center;
+  }
+
+  .hero-title-mask {
+    display: flex;
+    justify-content: center;
+  }
+
+  .hero-copy {
+    align-items: center;
+    text-align: center;
+    margin-inline: auto;
+    max-width: 560px;
+  }
+
+  .hero-intro {
+    margin-inline: auto;
+  }
+
+  .hero-actions {
+    justify-content: center;
+  }
+
+  .hero-proof-strip {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
 @media (max-width: 540px) {
   .hero-screen {
     --hero-title-size: clamp(4.1rem, 19.5vw, 5.4rem);
-    min-height: auto;
-    padding-bottom: 1.5rem;
+    min-height: 100svh;
+    align-content: start;
+    padding-bottom: 2.25rem;
   }
 
   .hero-grid {

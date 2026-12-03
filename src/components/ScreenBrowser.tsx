@@ -55,8 +55,9 @@ const VERIFIED_EMBED_HOSTS = [
   'wikipedia.org',
 ];
 
-const KNOWN_BLOCKED_HOSTS = [
+const KNOWN_NO_FRAME = [
   'github.com',
+  'play.google.com',
   'linkedin.com',
   'google.com',
   'youtube.com',
@@ -99,9 +100,9 @@ function isEmbedFriendlyHost(url: string): boolean {
   }
 }
 
-function isKnownBlockedHost(url: string): boolean {
+function isKnownNoFrameHost(url: string): boolean {
   if (url === NEW_TAB_URL || url.startsWith('/')) return false;
-  return matchesHostList(url, KNOWN_BLOCKED_HOSTS);
+  return matchesHostList(url, KNOWN_NO_FRAME);
 }
 
 function normalizeUrlInput(raw: string): string | null {
@@ -204,6 +205,8 @@ export function ScreenBrowser({
   const [isLoading, setIsLoading] = useState(false);
   const [embedBlocked, setEmbedBlocked] = useState(false);
   const [showCustomNotice, setShowCustomNotice] = useState(false);
+  const isKnownNoFrame = isKnownNoFrameHost(currentUrl);
+  const showFallbackCard = isKnownNoFrame || embedBlocked;
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const [vpSize, setVpSize] = useState({
@@ -213,19 +216,22 @@ export function ScreenBrowser({
 
   useEffect(() => {
     setUrlInput(formatDisplayUrl(currentUrl));
-    setShowCustomNotice(canEmbedIframe && !isEmbedFriendlyHost(currentUrl));
 
     if (!canEmbedIframe || currentUrl === NEW_TAB_URL) {
+      setShowCustomNotice(false);
       setIsLoading(false);
       setEmbedBlocked(false);
       return;
     }
 
-    if (isKnownBlockedHost(currentUrl)) {
+    if (isKnownNoFrameHost(currentUrl)) {
+      setShowCustomNotice(false);
       setIsLoading(false);
       setEmbedBlocked(true);
       return;
     }
+
+    setShowCustomNotice(!isEmbedFriendlyHost(currentUrl));
 
     setEmbedBlocked(false);
     setIsLoading(true);
@@ -337,7 +343,7 @@ export function ScreenBrowser({
 
   const handleReload = () => {
     onActivate();
-    if (currentUrl !== NEW_TAB_URL) setIsLoading(true);
+    if (currentUrl !== NEW_TAB_URL && !isKnownNoFrame) setIsLoading(true);
     setReloadNonce((n) => n + 1);
   };
 
@@ -499,7 +505,7 @@ export function ScreenBrowser({
           </a>
         </div>
 
-        {showCustomNotice && (
+        {showCustomNotice && !showFallbackCard && (
           <div className="sb-notice">
             <span>External host may block framing.</span>
             <div className="sb-notice__actions">
@@ -525,7 +531,7 @@ export function ScreenBrowser({
 
       {/* Live Scaled Chrome Viewport Stage (Iframe ONLY when seated, else zero-network local preview) */}
       <div ref={viewportRef} className="sb-viewport">
-        {isLoading && canEmbedIframe && currentUrl !== NEW_TAB_URL && (
+        {isLoading && canEmbedIframe && !showFallbackCard && currentUrl !== NEW_TAB_URL && (
           <div className="sb-progress-bar" aria-hidden="true" />
         )}
 
@@ -595,7 +601,7 @@ export function ScreenBrowser({
               </div>
             )}
           </div>
-        ) : embedBlocked ? (
+        ) : showFallbackCard ? (
           <div className="sb-fallback-card" role="status" data-embed-fallback="true">
             <p className="sb-fallback-title">This site can&apos;t be embedded</p>
             <p className="sb-fallback-sub">

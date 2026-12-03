@@ -14,13 +14,7 @@ type RevealPhase = 'waiting' | 'revealing' | 'settled';
 
 const HERO_SCRIBBLE_NOTES = ['B.Tech CSE (DS)', 'MLRIT · CIE', 'apps, AI & games'];
 
-const HERO_PROOF_DESKTOP = [
-  'Live on Google Play · Breakpoint',
-  'AWS Cloud Trek Top 6',
-  'Spawn (PyPI) OSS',
-];
-
-const HERO_PROOF_COMPACT = [
+const HERO_PROOF_ITEMS = [
   'Live on Google Play · Breakpoint',
   'AWS Cloud Trek Top 6',
   'Spawn OSS Contributor',
@@ -31,22 +25,6 @@ export function Hero({ onExploreWork }: HeroProps) {
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const autoTimerRef = useRef<number | null>(null);
   const { lightsRevealed, markLightsRevealed } = useLamp();
-  const [isCompactWidth, setIsCompactWidth] = useState<boolean>(() =>
-    typeof window !== 'undefined' && window.matchMedia
-      ? window.matchMedia('(max-width: 1280px)').matches
-      : false
-  );
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia('(max-width: 1280px)');
-    const sync = () => setIsCompactWidth(mq.matches);
-    sync();
-    mq.addEventListener?.('change', sync);
-    return () => mq.removeEventListener?.('change', sync);
-  }, []);
-
-  const heroProofItems = isCompactWidth ? HERO_PROOF_COMPACT : HERO_PROOF_DESKTOP;
 
   const [phase, setPhase] = useState<RevealPhase>(() =>
     lightsRevealed ? 'settled' : 'waiting'
@@ -376,7 +354,7 @@ export function Hero({ onExploreWork }: HeroProps) {
             </div>
 
             <ul className="hero-proof-strip hero-reveal-item" aria-label="Verified milestones">
-              {heroProofItems.map((item) => (
+              {HERO_PROOF_ITEMS.map((item) => (
                 <li key={item} className="hero-proof-item font-mono-meta">
                   {item}
                 </li>

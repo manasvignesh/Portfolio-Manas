@@ -1,2 +1,3 @@
+# TODO: Set SITE_URL in src/config/site.ts or pass VITE_SITE_URL at build time to emit the Sitemap directive
 User-agent: *
 Allow: /
