@@ -8,6 +8,7 @@ interface MonitorScreenProps {
   isHovered: boolean;
   isInteracting: boolean;
   isSeated?: boolean;
+  canSit?: boolean;
   onActivate: () => void;
   onDeactivate: () => void;
   onHoverChange: (hovered: boolean) => void;
@@ -40,6 +41,7 @@ export function MonitorScreen({
   isHovered,
   isInteracting,
   isSeated = false,
+  canSit = true,
   onActivate,
   onDeactivate,
   onHoverChange,
@@ -67,6 +69,9 @@ export function MonitorScreen({
             virtualWidth={1320}
             isInteracting={isInteracting}
             isSeated={isSeated}
+            canEmbedIframe={isSeated && canSit}
+            canSit={canSit}
+            triggerId="monitor"
             onActivate={onActivate}
             onDeactivate={onDeactivate}
             titlePrefix="Main Monitor"

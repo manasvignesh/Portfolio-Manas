@@ -16,10 +16,9 @@ function BeyondIcon({ kind }: { kind: 'trophy' | 'users' | 'badge' | 'code' }) {
   }
 }
 
-export function AboutAndClosing() {
+export function AboutSection() {
   return (
-    <>
-      <section id="about" className="about-section" aria-labelledby="about-curiosity-heading">
+    <section id="about" className="about-section" aria-labelledby="about-curiosity-heading">
         <div className="about-window-backdrop" aria-hidden="true">
           <img
             src="/assets/env/about-window.webp"
@@ -109,7 +108,11 @@ export function AboutAndClosing() {
           </aside>
         </div>
       </section>
+  );
+}
 
+export function FooterClosing() {
+  return (
       <footer id="contact" className="closing-section">
         <div className="container">
           <div className="closing-card">
@@ -121,7 +124,7 @@ export function AboutAndClosing() {
               <p className="closing-copy">
                 Ideas, collaborations, or just a good conversation about technology — my inbox is
                 open at{' '}
-                <a href={`mailto:${IDENTITY.links.email}`} style={{ color: '#ffffff', textDecoration: 'underline' }}>
+                <a href={`mailto:${IDENTITY.links.email}`} className="closing-email-link">
                   {IDENTITY.links.email}
                 </a>
                 .
@@ -175,6 +178,14 @@ export function AboutAndClosing() {
           </div>
         </div>
       </footer>
+  );
+}
+
+export function AboutAndClosing() {
+  return (
+    <>
+      <AboutSection />
+      <FooterClosing />
     </>
   );
 }

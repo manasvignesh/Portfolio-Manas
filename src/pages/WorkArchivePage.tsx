@@ -27,24 +27,19 @@ interface ThumbFraming {
 
 function getThumbFraming(project: ProjectCaseStudy): ThumbFraming {
   switch (project.slug) {
-    case 'breakpoint':
-      return {
-        src: project.screenshots[0]?.src,
-        objectFit: 'contain',
-        objectPosition: 'center center',
-        frameClass: 'archive-row__thumb--portrait-stage',
-      };
     case 'pen-fight':
       return {
         src: '/assets/projects/pen-fight/classroom-match.webp',
-        objectFit: 'cover',
-        objectPosition: 'right center',
+        objectFit: 'contain',
+        objectPosition: 'center center',
+        frameClass: 'archive-row__thumb--full-scene',
       };
     case 'vaak':
       return {
         src: project.screenshots[0]?.src,
-        objectFit: 'cover',
+        objectFit: 'contain',
         objectPosition: 'top center',
+        frameClass: 'archive-row__thumb--dark-stage',
       };
     case 'beenhere':
       return {
@@ -107,10 +102,39 @@ function ArchiveRow({ project }: { project: ProjectCaseStudy }) {
       <Link
         to={to}
         viewTransition
-        className={`archive-row__thumb ${framing.frameClass ?? ''}`}
+        className={`archive-row__thumb ${
+          project.slug === 'breakpoint' ? 'archive-row__thumb--portrait-stage' : framing.frameClass ?? ''
+        }`}
         style={isTransitioning ? { viewTransitionName: `project-media-${project.slug}` } : undefined}
       >
-        {framing.src ? (
+        {project.slug === 'breakpoint' && project.screenshots.length >= 3 ? (
+          <div className="archive-phones-fan" aria-hidden="true">
+            <img
+              src={project.screenshots[1].src}
+              alt=""
+              className="archive-phones-fan__phone archive-phones-fan__phone--left"
+              width={220}
+              height={476}
+              loading="lazy"
+            />
+            <img
+              src={project.screenshots[0].src}
+              alt={project.title}
+              className="archive-phones-fan__phone archive-phones-fan__phone--center"
+              width={220}
+              height={476}
+              loading="lazy"
+            />
+            <img
+              src={project.screenshots[2].src}
+              alt=""
+              className="archive-phones-fan__phone archive-phones-fan__phone--right"
+              width={220}
+              height={476}
+              loading="lazy"
+            />
+          </div>
+        ) : framing.src ? (
           <img
             src={framing.src}
             alt={project.title}

@@ -47,13 +47,15 @@ export function ExperimentsLabSection({
         <article className="lab-featured">
           <figure className="lab-featured__media">
             {gully.screenshot && (
-              <img
-                src={gully.screenshot}
-                alt="GullyVerse Shanti Nagar neighbourhood prototype screenshot"
-                width={700}
-                height={394}
-                loading="lazy"
-              />
+              <div className="lab-featured__frame">
+                <img
+                  src={gully.screenshot}
+                  alt="GullyVerse Shanti Nagar neighbourhood prototype screenshot"
+                  width={1400}
+                  height={788}
+                  loading="lazy"
+                />
+              </div>
             )}
             <figcaption>
               GullyVerse concept &amp; Phase 1A colony direction — Unity 6.3 LTS + URP Android target.

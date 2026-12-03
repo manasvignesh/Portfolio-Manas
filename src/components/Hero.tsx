@@ -14,10 +14,16 @@ type RevealPhase = 'waiting' | 'revealing' | 'settled';
 
 const HERO_SCRIBBLE_NOTES = ['B.Tech CSE (DS)', 'MLRIT · CIE', 'apps, AI & games'];
 
-const HERO_PROOF_ITEMS = [
+const HERO_PROOF_DESKTOP = [
   'Live on Google Play · Breakpoint',
   'AWS Cloud Trek Top 6',
   'Spawn (PyPI) OSS',
+];
+
+const HERO_PROOF_COMPACT = [
+  'Live on Google Play · Breakpoint',
+  'AWS Cloud Trek Top 6',
+  'Spawn OSS Contributor',
 ];
 
 export function Hero({ onExploreWork }: HeroProps) {
@@ -25,6 +31,22 @@ export function Hero({ onExploreWork }: HeroProps) {
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const autoTimerRef = useRef<number | null>(null);
   const { lightsRevealed, markLightsRevealed } = useLamp();
+  const [isCompactWidth, setIsCompactWidth] = useState<boolean>(() =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(max-width: 1280px)').matches
+      : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 1280px)');
+    const sync = () => setIsCompactWidth(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
+
+  const heroProofItems = isCompactWidth ? HERO_PROOF_COMPACT : HERO_PROOF_DESKTOP;
 
   const [phase, setPhase] = useState<RevealPhase>(() =>
     lightsRevealed ? 'settled' : 'waiting'
@@ -280,6 +302,11 @@ export function Hero({ onExploreWork }: HeroProps) {
               <div className="hero-portrait-rim" aria-hidden="true" />
               <div className="hero-portrait-cool" aria-hidden="true" />
               <picture>
+                <source
+                  media="(max-width: 760px)"
+                  srcSet="/assets/portrait/manas-cutout-mobile.webp"
+                  type="image/webp"
+                />
                 <source srcSet="/assets/portrait/manas-cutout.webp" type="image/webp" />
                 <img
                   src="/assets/portrait/manas-cutout.png"
@@ -349,7 +376,7 @@ export function Hero({ onExploreWork }: HeroProps) {
             </div>
 
             <ul className="hero-proof-strip hero-reveal-item" aria-label="Verified milestones">
-              {HERO_PROOF_ITEMS.map((item) => (
+              {heroProofItems.map((item) => (
                 <li key={item} className="hero-proof-item font-mono-meta">
                   {item}
                 </li>

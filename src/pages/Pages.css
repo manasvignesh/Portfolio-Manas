@@ -38,7 +38,11 @@
 }
 
 .archive-filter-btn {
-  padding: 0.45rem 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
   background: rgba(19, 21, 29, 0.72);
@@ -54,8 +58,8 @@
 }
 
 .archive-filter-btn.is-active {
-  background: var(--red-signal);
-  border-color: var(--red-signal);
+  background: #d10c13;
+  border-color: #d10c13;
   color: #ffffff;
 }
 
@@ -96,8 +100,52 @@
 }
 
 .archive-row__thumb--portrait-stage {
-  background: radial-gradient(circle at 50% 45%, rgba(255, 79, 31, 0.16) 0%, #0d0e13 76%);
-  padding: 0.45rem;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 79, 31, 0.2) 0%, #0b0c10 78%);
+  padding: 0.45rem 0.55rem;
+}
+
+.archive-phones-fan {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.archive-phones-fan__phone {
+  position: absolute;
+  height: 92%;
+  width: auto !important;
+  aspect-ratio: 9 / 19.3;
+  object-fit: cover !important;
+  object-position: top center;
+  border-radius: 10px;
+  border: 2px solid #262936;
+  background: #0d0f14;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.85);
+}
+
+.archive-phones-fan__phone--left {
+  transform: translateX(-44%) rotate(-8deg) scale(0.88);
+  filter: brightness(0.82);
+  z-index: 1;
+}
+
+.archive-phones-fan__phone--center {
+  transform: translateY(-2px);
+  z-index: 3;
+}
+
+.archive-phones-fan__phone--right {
+  transform: translateX(44%) rotate(8deg) scale(0.88);
+  filter: brightness(0.82);
+  z-index: 2;
+}
+
+.archive-row__thumb--full-scene {
+  background: #0d0e13;
+  padding: 0;
 }
 
 .archive-row__thumb--dark-stage {
@@ -323,12 +371,17 @@
   object-fit: contain;
 }
 
-/* Multi-shot apps strip (VAAK, BeenHere) */
+/* Multi-shot apps strip (VAAK 60/20/20, BeenHere even) */
 .case-hero-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+  gap: clamp(0.75rem, 1.8vw, 1.15rem);
   padding: clamp(1.1rem, 2.4vw, 1.85rem);
+  align-items: center;
+}
+
+.case-hero-strip--vaak {
+  grid-template-columns: minmax(0, 60fr) minmax(0, 20fr) minmax(0, 20fr);
 }
 
 .case-hero-strip__item {
@@ -336,16 +389,140 @@
   overflow: hidden;
   border: 1px solid var(--border-subtle);
   background: #090b10;
-  height: clamp(220px, 28vw, 340px);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.case-hero-strip__item--vaak-desktop {
+  width: 100%;
+  aspect-ratio: 1280 / 800;
+}
+
+.case-hero-strip__item--vaak-mobile {
+  width: 100%;
+  aspect-ratio: 390 / 844;
+}
+
+.case-hero-strip__item--even {
+  width: 100%;
+  aspect-ratio: 1040 / 912;
 }
 
 .case-hero-strip__item img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: top center;
+}
+
+/* ChronoFix filled constraint engine + 3-tile architecture strip */
+.case-hero-chronofix {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  padding: clamp(1.25rem, 2.8vw, 2.25rem);
+}
+
+.case-hero-chronofix__top {
+  display: grid;
+  grid-template-columns: minmax(260px, 390px) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  align-items: center;
+}
+
+.case-hero-clock-plate--wide {
+  aspect-ratio: auto;
+  padding: 1.5rem 1.35rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 92, 88, 0.28);
+  gap: 1.05rem;
+}
+
+.chronofix-matrix-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.64rem;
+  color: rgba(224, 221, 215, 0.78);
+}
+
+.chronofix-matrix-badge {
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  color: #86efac;
+}
+
+.case-hero-clock-plate__digits--lg span {
+  width: 86px;
+  height: 98px;
+  font-size: 2.55rem;
+}
+
+.chronofix-slot-bars {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.chronofix-slot-bars span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.4rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 92, 88, 0.24);
+  background: rgba(16, 17, 22, 0.75);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: rgba(224, 221, 215, 0.85);
+}
+
+.chronofix-slot-bars i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ff5c58;
+}
+
+.chronofix-arch-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.chronofix-arch-tile {
+  padding: 1rem 1.1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 92, 88, 0.22);
+  background: rgba(16, 18, 26, 0.82);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.chronofix-arch-tile__step {
+  font-size: 0.62rem;
+  color: #ff807c;
+}
+
+.chronofix-arch-tile h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.chronofix-arch-tile p {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--ivory-muted);
 }
 
 /* Single-poster / editorial case hero banner */
@@ -443,7 +620,7 @@
   padding: 0.72rem 1.15rem;
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: var(--ivory-muted);
+  color: rgba(224, 221, 215, 0.82);
   border-top: 1px solid var(--border-subtle);
   background: rgba(11, 12, 16, 0.9);
 }
@@ -461,14 +638,26 @@
   }
 
   .case-hero-triptych,
-  .case-hero-strip,
-  .case-hero-editorial {
+  .case-hero-editorial,
+  .case-hero-chronofix__top,
+  .chronofix-arch-strip {
     grid-template-columns: 1fr;
   }
 
+  .case-hero-strip--even {
+    grid-template-columns: 1fr;
+  }
+
+  .case-hero-strip--vaak {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .case-hero-strip__item--vaak-desktop {
+    grid-column: 1 / -1;
+  }
+
   .case-hero-triptych__side,
-  .case-hero-triptych__center,
-  .case-hero-strip__item {
+  .case-hero-triptych__center {
     height: auto;
     max-height: 360px;
   }

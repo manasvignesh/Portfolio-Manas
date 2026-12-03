@@ -179,8 +179,9 @@
 .penfight-tab {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 0.38rem;
-  padding: 0.46rem 0.88rem;
+  padding: 0.5rem 0.92rem;
   border-radius: 999px;
   border: 1px solid var(--border-strong);
   background: rgba(22, 24, 33, 0.92);

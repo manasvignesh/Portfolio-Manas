@@ -70,6 +70,11 @@ export function AboutPage() {
                 <div className="about-studio-fill" />
               </div>
               <picture>
+                <source
+                  media="(max-width: 760px)"
+                  srcSet="/assets/portrait/manas-cutout-mobile.webp"
+                  type="image/webp"
+                />
                 <source srcSet="/assets/portrait/manas-cutout.webp" type="image/webp" />
                 <img
                   src="/assets/portrait/manas-cutout.png"
@@ -129,9 +134,8 @@ export function AboutPage() {
             </div>
           </div>
         </div>
-
-        <AboutAndClosing />
       </main>
+      <AboutAndClosing />
     </>
   );
 }

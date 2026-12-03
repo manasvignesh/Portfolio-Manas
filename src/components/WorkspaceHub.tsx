@@ -117,46 +117,76 @@ export function WorkspaceHub() {
   const { lenis, scrollTo, reducedMotion: contextReduced } = useLenis();
   const stageRef = useRef<HTMLDivElement>(null);
   const depthFrameRef = useRef<HTMLDivElement>(null);
+  const sitTriggerRef = useRef<HTMLButtonElement>(null);
   const audioRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
   const cameraTlRef = useRef<gsap.core.Timeline | gsap.core.Tween | null>(null);
   const scrollStopTimerRef = useRef<number>(0);
   const wasSeatedRef = useRef(false);
+  const lastPointerWasTouchRef = useRef(false);
+  const seatTriggerKeyRef = useRef<'sit-cta' | 'monitor' | 'laptop' | null>(null);
+  const pendingFocusRestoreRef = useRef(false);
 
   const [activeId, setActiveId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [seatPosture, setSeatPosture] = useState<SeatPosture | null>(null);
   const [activeControl, setActiveControl] = useState<'monitor' | 'laptop'>('monitor');
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>
-    typeof window === 'undefined' ? true : window.matchMedia('(min-width: 961px)').matches
+    typeof window === 'undefined'
+      ? true
+      : window.matchMedia('(min-width: 961px)').matches &&
+        !window.matchMedia('(max-width: 768px)').matches
+  );
+  const [isTouchOnly, setIsTouchOnly] = useState<boolean>(() =>
+    typeof window === 'undefined'
+      ? false
+      : window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches
   );
   const [stageSize, setStageSize] = useState({ width: 1440, height: 804 });
   const [rainAudioOn, setRainAudioOn] = useState(false);
   const [cursorNorm, setCursorNorm] = useState({ x: 0.5, y: 0.5, px: 0, py: 0 });
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window === 'undefined'
+      ? false
+      : window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
   const [monitorDiscover, setMonitorDiscover] = useState(false);
   const hasPulsedRef = useRef(false);
 
   const isEmbedded = typeof window !== 'undefined' && window.self !== window.top;
   const isReduced = reducedMotion || contextReduced;
   const isSeated = seatPosture !== null;
+  const canSitDesk = isDesktop && !isTouchOnly && !isReduced && !isEmbedded;
 
   const focusedId = activeId ?? pinnedId;
 
-  const standUpFromDesk = useCallback(() => {
-    setSeatPosture(null);
-    setPinnedId(null);
-    setActiveId(null);
-    if (scrollStopTimerRef.current) {
-      window.clearTimeout(scrollStopTimerRef.current);
-      scrollStopTimerRef.current = 0;
-    }
-    document.documentElement.classList.remove('is-desk-seated');
-    lenis?.start();
-  }, [lenis]);
+  const standUpFromDesk = useCallback(
+    (restoreFocus = true) => {
+      if (restoreFocus && wasSeatedRef.current) {
+        pendingFocusRestoreRef.current = true;
+      }
+      setSeatPosture(null);
+      setPinnedId(null);
+      setActiveId(null);
+      if (scrollStopTimerRef.current) {
+        window.clearTimeout(scrollStopTimerRef.current);
+        scrollStopTimerRef.current = 0;
+      }
+      document.documentElement.classList.remove('is-desk-seated');
+      lenis?.start();
+    },
+    [lenis]
+  );
 
   const sitAtDesk = useCallback(
-    (target: SeatPosture, sourceDevice?: 'monitor' | 'laptop') => {
-      if (!isDesktop || isEmbedded) return;
+    (
+      target: SeatPosture,
+      sourceDevice?: 'monitor' | 'laptop',
+      triggerKey: 'sit-cta' | 'monitor' | 'laptop' = 'sit-cta'
+    ) => {
+      if (!canSitDesk) return;
+      if (!seatTriggerKeyRef.current) {
+        seatTriggerKeyRef.current = triggerKey;
+      }
       if (sourceDevice) {
         setActiveControl(sourceDevice);
         setPinnedId(sourceDevice);
@@ -172,27 +202,64 @@ export function WorkspaceHub() {
       setSeatPosture(target);
       document.documentElement.classList.add('is-desk-seated');
     },
-    [isDesktop, isEmbedded, lenis]
+    [canSitDesk, lenis]
   );
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 961px)');
-    const syncDesktop = () => {
-      setIsDesktop(mq.matches);
-      if (!mq.matches) {
-        standUpFromDesk();
+    const mqDesktop = window.matchMedia('(min-width: 961px)');
+    const mqTouch = window.matchMedia('(pointer: coarse), (hover: none)');
+    const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncEnvironment = () => {
+      const desktopOk = mqDesktop.matches && !window.matchMedia('(max-width: 768px)').matches;
+      const touchOk = mqTouch.matches;
+      const reducedOk = mqReduced.matches;
+      setIsDesktop(desktopOk);
+      setIsTouchOnly(touchOk);
+      setReducedMotion(reducedOk);
+      if (!desktopOk || touchOk || reducedOk) {
+        standUpFromDesk(false);
       }
     };
-    syncDesktop();
-    mq.addEventListener?.('change', syncDesktop);
-    return () => mq.removeEventListener?.('change', syncDesktop);
+    syncEnvironment();
+    mqDesktop.addEventListener?.('change', syncEnvironment);
+    mqTouch.addEventListener?.('change', syncEnvironment);
+    mqReduced.addEventListener?.('change', syncEnvironment);
+    return () => {
+      mqDesktop.removeEventListener?.('change', syncEnvironment);
+      mqTouch.removeEventListener?.('change', syncEnvironment);
+      mqReduced.removeEventListener?.('change', syncEnvironment);
+    };
   }, [standUpFromDesk]);
+
+  useEffect(() => {
+    if (!isSeated && pendingFocusRestoreRef.current) {
+      pendingFocusRestoreRef.current = false;
+      const key = seatTriggerKeyRef.current ?? 'sit-cta';
+      seatTriggerKeyRef.current = null;
+      const rafId = window.requestAnimationFrame(() => {
+        if (key === 'sit-cta' && sitTriggerRef.current) {
+          sitTriggerRef.current.focus({ preventScroll: true });
+          return;
+        }
+        const el = document.querySelector<HTMLElement>(
+          `[data-seat-trigger="${key}"]`
+        );
+        if (el) {
+          el.focus({ preventScroll: true });
+        } else {
+          sitTriggerRef.current?.focus({ preventScroll: true });
+        }
+      });
+      return () => window.cancelAnimationFrame(rafId);
+    }
+  }, [isSeated]);
 
   useEffect(() => {
     if (!isSeated) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        standUpFromDesk();
+        e.preventDefault();
+        standUpFromDesk(true);
       }
     };
     const onPointerDown = (e: PointerEvent) => {
@@ -203,13 +270,13 @@ export function WorkspaceHub() {
           '.desk-monitor-screen, .desk-laptop-screen, .desk-chair-hud, .workspace-cta-row'
         )
       ) {
-        standUpFromDesk();
+        standUpFromDesk(false);
       }
     };
-    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
     document.addEventListener('pointerdown', onPointerDown);
     return () => {
-      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keydown', onKeyDown, true);
       document.removeEventListener('pointerdown', onPointerDown);
     };
   }, [isSeated, standUpFromDesk]);
@@ -522,6 +589,9 @@ export function WorkspaceHub() {
         <div
           ref={stageRef}
           className="workspace-stage"
+          onPointerDownCapture={(e) => {
+            lastPointerWasTouchRef.current = e.pointerType === 'touch';
+          }}
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
         >
@@ -537,14 +607,21 @@ export function WorkspaceHub() {
                   } as React.CSSProperties)
             }
           >
-            <img
-              src="/assets/env/workspace-room.webp"
-              alt="Late-night developer workspace with rain-covered window, warm desk lamp, monitor, laptop, books, controller, sketchbook, and pinboard"
-              className="workspace-plate-img"
-              width={1376}
-              height={768}
-              loading="lazy"
-            />
+            <picture>
+              <source
+                media="(max-width: 760px)"
+                srcSet="/assets/env/workspace-room-mobile.webp"
+                type="image/webp"
+              />
+              <img
+                src="/assets/env/workspace-room.webp"
+                alt="Late-night developer workspace with rain-covered window, warm desk lamp, monitor, laptop, books, controller, sketchbook, and pinboard"
+                className="workspace-plate-img"
+                width={1376}
+                height={768}
+                loading="lazy"
+              />
+            </picture>
 
             {/* Animated falling rain masked inside the left rainy city window panes */}
             <RainCanvas
@@ -618,8 +695,15 @@ export function WorkspaceHub() {
                   }
                   isInteracting={isSeated}
                   isSeated={isSeated}
-                  onActivate={() => sitAtDesk('monitor', 'monitor')}
-                  onDeactivate={standUpFromDesk}
+                  canSit={canSitDesk}
+                  onActivate={() => {
+                    if (canSitDesk && !lastPointerWasTouchRef.current) {
+                      sitAtDesk('monitor', 'monitor', 'monitor');
+                    } else {
+                      scrollTo('#breakpoint', { immediate: isReduced });
+                    }
+                  }}
+                  onDeactivate={() => standUpFromDesk(true)}
                   onHoverChange={(hovered) => {
                     if (hovered && isSeated) setActiveControl('monitor');
                     setActiveId((prev) =>
@@ -635,8 +719,15 @@ export function WorkspaceHub() {
                   }
                   isInteracting={isSeated}
                   isSeated={isSeated}
-                  onActivate={() => sitAtDesk('laptop', 'laptop')}
-                  onDeactivate={standUpFromDesk}
+                  canSit={canSitDesk}
+                  onActivate={() => {
+                    if (canSitDesk && !lastPointerWasTouchRef.current) {
+                      sitAtDesk('laptop', 'laptop', 'laptop');
+                    } else {
+                      navigate('/experiments', { viewTransition: true });
+                    }
+                  }}
+                  onDeactivate={() => standUpFromDesk(true)}
                   onHoverChange={(hovered) => {
                     if (hovered && isSeated) setActiveControl('laptop');
                     setActiveId((prev) => (hovered ? 'laptop' : prev === 'laptop' ? null : prev));
@@ -811,7 +902,7 @@ export function WorkspaceHub() {
               <button
                 type="button"
                 className="chair-stand-btn font-mono-meta"
-                onClick={standUpFromDesk}
+                onClick={() => standUpFromDesk(true)}
               >
                 <Minimize2 size={12} aria-hidden="true" />
                 <span>Stand Up (Esc)</span>
@@ -845,11 +936,19 @@ export function WorkspaceHub() {
                 <ArrowUpRight size={16} aria-hidden="true" />
               </a>
 
-              {isDesktop && !isEmbedded && (
+              {canSitDesk && (
                 <button
+                  ref={sitTriggerRef}
                   type="button"
+                  data-seat-trigger="sit-cta"
                   className="ambient-toggle is-sit-cta"
-                  onClick={() => sitAtDesk('dual')}
+                  onPointerDown={(e) => {
+                    lastPointerWasTouchRef.current = e.pointerType === 'touch';
+                  }}
+                  onClick={() => {
+                    if (lastPointerWasTouchRef.current) return;
+                    sitAtDesk('dual', undefined, 'sit-cta');
+                  }}
                   title="Sit in the studio chair and control both live Chrome displays"
                 >
                   <Monitor size={14} aria-hidden="true" />

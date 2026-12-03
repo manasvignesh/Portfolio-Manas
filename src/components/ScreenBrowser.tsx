@@ -39,6 +39,9 @@ interface ScreenBrowserProps {
   virtualWidth: number;
   isInteracting: boolean;
   isSeated?: boolean;
+  canEmbedIframe?: boolean;
+  canSit?: boolean;
+  triggerId: 'monitor' | 'laptop';
   onActivate: () => void;
   onDeactivate: () => void;
   titlePrefix: string;
@@ -50,6 +53,17 @@ const VERIFIED_EMBED_HOSTS = [
   'cie-daily-website.vercel.app',
   'aara-1.onrender.com',
   'wikipedia.org',
+];
+
+const KNOWN_BLOCKED_HOSTS = [
+  'github.com',
+  'linkedin.com',
+  'google.com',
+  'youtube.com',
+  'x.com',
+  'twitter.com',
+  'instagram.com',
+  'facebook.com',
 ];
 
 const NEW_TAB_URL = 'chrome://newtab';
@@ -65,17 +79,29 @@ const SPEED_DIAL_BOOKMARKS: readonly { label: string; tag: string; url: string }
   { label: 'Wikipedia', tag: 'Open Web', url: 'https://en.wikipedia.org/wiki/Computer_science' },
 ];
 
+function matchesHostList(url: string, hosts: readonly string[]): boolean {
+  try {
+    const parsed = new URL(url, window.location.origin);
+    return hosts.some((h) => parsed.hostname === h || parsed.hostname.endsWith(`.${h}`));
+  } catch {
+    return false;
+  }
+}
+
 function isEmbedFriendlyHost(url: string): boolean {
   if (url === NEW_TAB_URL || url.startsWith('/')) return true;
   try {
     const parsed = new URL(url, window.location.origin);
     if (parsed.origin === window.location.origin) return true;
-    return VERIFIED_EMBED_HOSTS.some(
-      (h) => parsed.hostname === h || parsed.hostname.endsWith(`.${h}`)
-    );
+    return matchesHostList(url, VERIFIED_EMBED_HOSTS);
   } catch {
     return false;
   }
+}
+
+function isKnownBlockedHost(url: string): boolean {
+  if (url === NEW_TAB_URL || url.startsWith('/')) return false;
+  return matchesHostList(url, KNOWN_BLOCKED_HOSTS);
 }
 
 function normalizeUrlInput(raw: string): string | null {
@@ -148,6 +174,9 @@ export function ScreenBrowser({
   virtualWidth,
   isInteracting,
   isSeated = false,
+  canEmbedIframe = false,
+  canSit = true,
+  triggerId,
   onActivate,
   onDeactivate,
   titlePrefix,
@@ -172,7 +201,8 @@ export function ScreenBrowser({
 
   const [urlInput, setUrlInput] = useState<string>(() => formatDisplayUrl(currentUrl));
   const [reloadNonce, setReloadNonce] = useState(0);
-  const [isLoading, setIsLoading] = useState(currentUrl !== NEW_TAB_URL);
+  const [isLoading, setIsLoading] = useState(false);
+  const [embedBlocked, setEmbedBlocked] = useState(false);
   const [showCustomNotice, setShowCustomNotice] = useState(false);
 
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -183,9 +213,29 @@ export function ScreenBrowser({
 
   useEffect(() => {
     setUrlInput(formatDisplayUrl(currentUrl));
-    setIsLoading(currentUrl !== NEW_TAB_URL);
-    setShowCustomNotice(!isEmbedFriendlyHost(currentUrl));
-  }, [currentUrl]);
+    setShowCustomNotice(canEmbedIframe && !isEmbedFriendlyHost(currentUrl));
+
+    if (!canEmbedIframe || currentUrl === NEW_TAB_URL) {
+      setIsLoading(false);
+      setEmbedBlocked(false);
+      return;
+    }
+
+    if (isKnownBlockedHost(currentUrl)) {
+      setIsLoading(false);
+      setEmbedBlocked(true);
+      return;
+    }
+
+    setEmbedBlocked(false);
+    setIsLoading(true);
+    const timeoutId = window.setTimeout(() => {
+      setIsLoading(false);
+      setEmbedBlocked(true);
+    }, 9000);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [canEmbedIframe, currentUrl, reloadNonce]);
 
   useLayoutEffect(() => {
     const el = viewportRef.current;
@@ -451,22 +501,31 @@ export function ScreenBrowser({
 
         {showCustomNotice && (
           <div className="sb-notice">
-            <span>External hosts may block frames; click ↗ if blank.</span>
-            <button
-              type="button"
-              className="sb-notice__close"
-              onClick={() => setShowCustomNotice(false)}
-              aria-label="Dismiss frame notice"
-            >
-              ×
-            </button>
+            <span>External host may block framing.</span>
+            <div className="sb-notice__actions">
+              <button
+                type="button"
+                className="sb-notice__close"
+                onClick={() => setEmbedBlocked(true)}
+              >
+                Fallback
+              </button>
+              <button
+                type="button"
+                className="sb-notice__close"
+                onClick={() => setShowCustomNotice(false)}
+                aria-label="Dismiss frame notice"
+              >
+                ×
+              </button>
+            </div>
           </div>
         )}
       </div>
 
-      {/* Live Scaled Chrome Viewport Stage (Iframe or New Tab Speed-Dial) */}
+      {/* Live Scaled Chrome Viewport Stage (Iframe ONLY when seated, else zero-network local preview) */}
       <div ref={viewportRef} className="sb-viewport">
-        {isLoading && currentUrl !== NEW_TAB_URL && (
+        {isLoading && canEmbedIframe && currentUrl !== NEW_TAB_URL && (
           <div className="sb-progress-bar" aria-hidden="true" />
         )}
 
@@ -494,6 +553,64 @@ export function ScreenBrowser({
               ))}
             </div>
           </div>
+        ) : !canEmbedIframe ? (
+          <div className="sb-standing-preview" aria-hidden="true">
+            {variant === 'monitor' ? (
+              <div className="sb-standing-monitor">
+                <div className="sb-standing-monitor__copy">
+                  <span className="sb-standing-tag">BREAKPOINT · LIVE PRODUCT</span>
+                  <strong>Worth stopping for.</strong>
+                  <small>Click monitor to sit &amp; browse live Chrome</small>
+                </div>
+                <div className="sb-standing-monitor__shots">
+                  <img
+                    src="/assets/projects/breakpoint/screen-2.webp"
+                    alt=""
+                    width={180}
+                    height={390}
+                    loading="lazy"
+                  />
+                  <img
+                    src="/assets/projects/breakpoint/screen-3.webp"
+                    alt=""
+                    width={180}
+                    height={390}
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="sb-standing-laptop">
+                <img
+                  src="/assets/projects/pen-fight/classroom-match.webp"
+                  alt=""
+                  width={360}
+                  height={240}
+                  loading="lazy"
+                />
+                <div className="sb-standing-laptop__overlay">
+                  <span className="sb-standing-tag">PEN FIGHT · AURA WARS</span>
+                  <strong>Flick your pen.</strong>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : embedBlocked ? (
+          <div className="sb-fallback-card" role="status" data-embed-fallback="true">
+            <p className="sb-fallback-title">This site can&apos;t be embedded</p>
+            <p className="sb-fallback-sub">
+              {formatDisplayUrl(currentUrl)} blocks in-frame loading or timed out.
+            </p>
+            <a
+              href={toExternalHref(currentUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sb-fallback-btn"
+            >
+              <span>Open in new tab</span>
+              <ExternalLink size={12} aria-hidden="true" />
+            </a>
+          </div>
         ) : (
           <iframe
             key={`${currentUrl}-${reloadNonce}`}
@@ -501,8 +618,13 @@ export function ScreenBrowser({
             title={`${titlePrefix} Chrome — ${formatDisplayUrl(currentUrl)}`}
             className="sb-iframe"
             loading="lazy"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
             referrerPolicy="no-referrer-when-downgrade"
             onLoad={() => setIsLoading(false)}
+            onError={() => {
+              setIsLoading(false);
+              setEmbedBlocked(true);
+            }}
             style={{
               width: `${virtualWidth}px`,
               height: `${virtualHeight}px`,
@@ -515,12 +637,17 @@ export function ScreenBrowser({
           <button
             type="button"
             className="sb-interact-shield"
+            data-seat-trigger={triggerId}
             onClick={onActivate}
-            aria-label={`Sit at desk and use ${titlePrefix} Chrome`}
+            aria-label={
+              canSit
+                ? `Sit at desk and use ${titlePrefix} Chrome`
+                : `Open ${variant === 'monitor' ? 'Breakpoint' : 'Experiments'} section`
+            }
           >
             <span className="sb-interact-pill">
               <MousePointerClick size={variant === 'monitor' ? 12 : 10} aria-hidden="true" />
-              <span>Sit down &amp; browse</span>
+              <span>{canSit ? 'Sit down & browse' : variant === 'monitor' ? 'Explore Breakpoint' : 'Open Labs'}</span>
             </span>
           </button>
         )}

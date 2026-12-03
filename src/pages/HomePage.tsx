@@ -9,7 +9,7 @@ import { PenFightShowcase } from '../components/PenFightShowcase';
 import { MoreWorkExhibition } from '../components/MoreWorkExhibition';
 import { ExperimentsLabSection } from '../components/ExperimentsLabSection';
 import { ResearchOpenSourceSection } from '../components/ResearchOpenSourceSection';
-import { AboutAndClosing } from '../components/AboutAndClosing';
+import { AboutSection, FooterClosing } from '../components/AboutAndClosing';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -73,14 +73,17 @@ export function HomePage() {
 
   return (
     <div ref={containerRef}>
-      <Hero onExploreWork={scrollToWorkspace} />
-      <WorkspaceHub />
-      <BreakpointShowcase />
-      <PenFightShowcase />
-      <MoreWorkExhibition />
-      <ExperimentsLabSection compact />
-      <ResearchOpenSourceSection compact />
-      <AboutAndClosing />
+      <main id="main-sections">
+        <Hero onExploreWork={scrollToWorkspace} />
+        <WorkspaceHub />
+        <BreakpointShowcase />
+        <PenFightShowcase />
+        <MoreWorkExhibition />
+        <ExperimentsLabSection compact />
+        <ResearchOpenSourceSection compact />
+        <AboutSection />
+      </main>
+      <FooterClosing />
     </div>
   );
 }

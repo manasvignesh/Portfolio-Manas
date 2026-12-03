@@ -8,6 +8,7 @@ interface LaptopScreenProps {
   isHovered: boolean;
   isInteracting: boolean;
   isSeated?: boolean;
+  canSit?: boolean;
   onActivate: () => void;
   onDeactivate: () => void;
   onHoverChange: (hovered: boolean) => void;
@@ -52,6 +53,7 @@ export function LaptopScreen({
   isHovered,
   isInteracting,
   isSeated = false,
+  canSit = true,
   onActivate,
   onDeactivate,
   onHoverChange,
@@ -92,6 +94,9 @@ export function LaptopScreen({
           virtualWidth={920}
           isInteracting={isInteracting}
           isSeated={isSeated}
+          canEmbedIframe={isSeated && canSit}
+          canSit={canSit}
+          triggerId="laptop"
           onActivate={onActivate}
           onDeactivate={onDeactivate}
           titlePrefix="Dev Laptop"

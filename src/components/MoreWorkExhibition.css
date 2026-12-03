@@ -113,20 +113,28 @@
 }
 
 .morework-archive-link {
-  margin-top: 1.5rem;
+  margin-top: 1rem;
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 0.38rem;
   font-family: var(--font-mono);
   font-size: 0.74rem;
   color: var(--ivory-muted);
+  transition: color var(--dur-fast) ease;
+}
+
+.morework-archive-link span {
   border-bottom: 1px solid var(--border-subtle);
-  padding-bottom: 0.2rem;
-  transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+  padding-bottom: 0.16rem;
+  transition: border-color var(--dur-fast) ease;
 }
 
 .morework-archive-link:hover {
   color: #ffffff;
+}
+
+.morework-archive-link:hover span {
   border-color: var(--red-signal);
 }
 

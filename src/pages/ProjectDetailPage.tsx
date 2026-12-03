@@ -125,15 +125,32 @@ function CaseHeroMediaBand({ project }: { project: ProjectCaseStudy }) {
     );
   }
 
-  // Multi-screenshot apps (e.g. VAAK, BeenHere): side-by-side uncropped triptych
+  // Multi-screenshot apps (e.g. VAAK desktop + 2 mobile, BeenHere desktop screens): true aspect frames
   if (project.screenshots.length >= 2) {
     const stripShots = project.screenshots.slice(0, 3);
+    const isVaak = project.slug === 'vaak';
     return (
       <figure {...sharedProps}>
-        <div className="case-hero-strip">
-          {stripShots.map((shot) => (
-            <div key={shot.src} className="case-hero-strip__item">
-              <img src={shot.src} alt={shot.alt} width={960} height={640} />
+        <div
+          className={`case-hero-strip ${isVaak ? 'case-hero-strip--vaak' : 'case-hero-strip--even'}`}
+        >
+          {stripShots.map((shot, idx) => (
+            <div
+              key={shot.src}
+              className={`case-hero-strip__item ${
+                isVaak
+                  ? idx === 0
+                    ? 'case-hero-strip__item--vaak-desktop'
+                    : 'case-hero-strip__item--vaak-mobile'
+                  : 'case-hero-strip__item--even'
+              }`}
+            >
+              <img
+                src={shot.src}
+                alt={shot.alt}
+                width={isVaak && idx > 0 ? 390 : isVaak ? 1280 : 1040}
+                height={isVaak && idx > 0 ? 844 : isVaak ? 800 : 912}
+              />
             </div>
           ))}
         </div>
@@ -142,26 +159,104 @@ function CaseHeroMediaBand({ project }: { project: ProjectCaseStudy }) {
     );
   }
 
-  // Single-poster or architecture-only builds (ChronoFix, AaRa, EMS, RetroSense): filled 2-column showcase banner
+  // ChronoFix: filled Constraint Engine plate + verified 3-tile architecture strip (zero invented screenshots)
+  if (project.slug === 'chronofix') {
+    const archTiles = [
+      {
+        step: '01',
+        title: 'Clash Detection',
+        detail: 'Real-time constraint validation across faculty, room capacity, and cohort overlaps.',
+      },
+      {
+        step: '02',
+        title: 'Absence Simulation',
+        detail: 'One-click leave disruption testing that proposes conflict-free substitutions.',
+      },
+      {
+        step: '03',
+        title: 'Drag & Drop Grid',
+        detail: 'Interactive timetable slot movement with immediate multi-dimensional feedback.',
+      },
+    ];
+
+    return (
+      <figure {...sharedProps}>
+        <div className="case-hero-chronofix">
+          <div className="case-hero-chronofix__top">
+            <div className="case-hero-clock-plate case-hero-clock-plate--wide" aria-hidden="true">
+              <div className="chronofix-matrix-head font-mono-meta">
+                <span>CONSTRAINT ENGINE</span>
+                <span className="chronofix-matrix-badge">0 CLASHES</span>
+              </div>
+              <div className="case-hero-clock-plate__digits case-hero-clock-plate__digits--lg">
+                <span>09</span>
+                <span>30</span>
+              </div>
+              <div className="chronofix-slot-bars">
+                <span>
+                  <i />
+                  FACULTY
+                </span>
+                <span>
+                  <i />
+                  ROOM CAP
+                </span>
+                <span>
+                  <i />
+                  BATCH
+                </span>
+              </div>
+            </div>
+
+            <div className="case-hero-editorial__info">
+              <span className="case-hero-editorial__eyebrow font-mono-meta">
+                ARCHITECTURE SNAPSHOT · AWS CLOUD TREK TOP 6 FINALIST
+              </span>
+              <p className="case-hero-editorial__problem">{project.problem}</p>
+              <ul className="case-hero-editorial__list">
+                {project.highlights.map((h) => (
+                  <li key={h}>{h}</li>
+                ))}
+              </ul>
+              <ul className="tech-pills">
+                {project.technologies.map((tech) => (
+                  <li key={tech} className="tech-pill">
+                    {tech}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="chronofix-arch-strip" role="list" aria-label="Core scheduling architecture">
+            {archTiles.map((tile) => (
+              <div key={tile.step} className="chronofix-arch-tile" role="listitem">
+                <span className="chronofix-arch-tile__step font-mono-meta">{tile.step}</span>
+                <h3>{tile.title}</h3>
+                <p>{tile.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <figcaption>
+          {project.title} — {project.subtitle}
+        </figcaption>
+      </figure>
+    );
+  }
+
+  // Single-poster builds (AaRa, EMS, RetroSense): filled 2-column showcase banner
   return (
     <figure {...sharedProps}>
       <div className="case-hero-editorial">
         <div className="case-hero-editorial__visual">
-          {project.posterArt ? (
+          {project.posterArt && (
             <img
               src={project.posterArt}
               alt={`${project.title} visual exhibition plate`}
               width={448}
               height={600}
             />
-          ) : (
-            <div className="case-hero-clock-plate" aria-hidden="true">
-              <div className="case-hero-clock-plate__digits">
-                <span>09</span>
-                <span>30</span>
-              </div>
-              <small className="font-mono-meta">{project.title} // CONSTRAINT ENGINE</small>
-            </div>
           )}
         </div>
 

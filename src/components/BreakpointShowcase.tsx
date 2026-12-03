@@ -55,7 +55,7 @@ export function BreakpointShowcase() {
               target="_blank"
               rel="noopener noreferrer"
               className="playstore-badge"
-              aria-label="Get Breakpoint on Google Play"
+              aria-label="GET IT ON Google Play"
             >
               <svg viewBox="0 0 24 24" className="playstore-badge__triangle" aria-hidden="true">
                 <path d="M3.6 2.1C3.2 2.4 3 3 3 3.7v16.6c0 .7.2 1.3.6 1.6l.1.1 9.3-9.3v-.2L3.7 2l-.1.1z" fill="#00D2FF" />
@@ -64,7 +64,7 @@ export function BreakpointShowcase() {
                 <path d="M16.2 8.3L5.3 2.1C4.6 1.7 3.9 1.7 3.6 2.1L13 11.5l3.2-3.2z" fill="#00F076" />
               </svg>
               <span className="playstore-badge__copy">
-                <small>GET IT ON</small>
+                <small>GET IT ON </small>
                 <strong>Google Play</strong>
               </span>
             </a>

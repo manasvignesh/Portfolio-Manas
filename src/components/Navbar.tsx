@@ -79,7 +79,8 @@ export function Navbar() {
             <span>Résumé</span>
           </a>
 
-          <div className="ist-clock" aria-label={`Current local time in Hyderabad: ${istTime}`}>
+          <div className="ist-clock" title={`Current local time in Hyderabad: ${istTime}`}>
+            <span className="sr-only">Hyderabad local time</span>
             <span className="ist-clock__value">{istTime}</span>
             <span className="ist-clock__dot" aria-hidden="true" />
           </div>
