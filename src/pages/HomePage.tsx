@@ -3,11 +3,12 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLenis } from '../lib/useLenis';
 import { Hero } from '../components/Hero';
-import { StudioChapterBar } from '../components/StudioChapterBar';
+import { WorkspaceHub } from '../components/WorkspaceHub';
 import { BreakpointShowcase } from '../components/BreakpointShowcase';
 import { PenFightShowcase } from '../components/PenFightShowcase';
-import { WorkIndexSection } from '../components/WorkIndexSection';
-import { StudioPulseSection } from '../components/StudioPulseSection';
+import { MoreWorkExhibition } from '../components/MoreWorkExhibition';
+import { ExperimentsLabSection } from '../components/ExperimentsLabSection';
+import { ResearchOpenSourceSection } from '../components/ResearchOpenSourceSection';
 import { AboutSection, FooterClosing } from '../components/AboutAndClosing';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -50,14 +51,14 @@ export function HomePage() {
         },
       });
 
-      gsap.from('.chapter-bar__inner', {
+      gsap.from('.workspace-copy', {
         opacity: 0,
-        y: 18,
-        duration: 0.55,
+        y: 26,
+        duration: 0.7,
         ease: 'power3.out',
         scrollTrigger: {
           trigger: '#workspace',
-          start: 'top 86%',
+          start: 'top 76%',
           once: true,
         },
       });
@@ -66,19 +67,20 @@ export function HomePage() {
     return () => ctx.revert();
   }, []);
 
-  const scrollToChapters = () => {
+  const scrollToWorkspace = () => {
     scrollTo('#workspace', { immediate: reducedMotion });
   };
 
   return (
     <div ref={containerRef}>
       <main id="main-sections">
-        <Hero onExploreWork={scrollToChapters} />
-        <StudioChapterBar />
+        <Hero onExploreWork={scrollToWorkspace} />
+        <WorkspaceHub />
         <BreakpointShowcase />
         <PenFightShowcase />
-        <WorkIndexSection />
-        <StudioPulseSection />
+        <MoreWorkExhibition />
+        <ExperimentsLabSection compact />
+        <ResearchOpenSourceSection compact />
         <AboutSection />
       </main>
       <FooterClosing />

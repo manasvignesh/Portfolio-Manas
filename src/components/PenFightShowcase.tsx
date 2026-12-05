@@ -143,8 +143,7 @@ export function PenFightShowcase() {
               className={`penfight-tab ${mode === 'interactive' ? 'is-active' : ''}`}
               onClick={() => setMode('interactive')}
             >
-              <span className="penfight-tab__dot" aria-hidden="true" />
-              <span>Try Flick Physics</span>
+              Try Flick Physics
             </button>
           </div>
 

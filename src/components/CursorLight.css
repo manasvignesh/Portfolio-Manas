@@ -52,8 +52,8 @@
     box-shadow 180ms ease;
 }
 
-.cursor-light-layer.is-visible .cursor-light-glow,
-.cursor-light-layer.is-visible .cursor-light-dot {
+.cursor-light-layer.is-visible:not(.is-suppressed) .cursor-light-glow,
+.cursor-light-layer.is-visible:not(.is-suppressed) .cursor-light-dot {
   opacity: 1;
 }
 

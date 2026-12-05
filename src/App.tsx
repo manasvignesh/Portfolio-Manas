@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from 'react-router-dom';
 import { LenisProvider } from './lib/useLenis';
 import { LampProvider } from './lib/lampContext';
 import { Navbar } from './components/Navbar';
@@ -23,16 +23,29 @@ const AboutPage = lazy(() =>
 );
 
 function RootLayout() {
+  const location = useLocation();
+  const isEmbedded =
+    new URLSearchParams(location.search).get('embed') === '1' ||
+    (typeof window !== 'undefined' && window.self !== window.top);
+
   return (
     <LampProvider>
       <LenisProvider>
-        <a className="skip-link" href="#main-content">
-          Skip to content
-        </a>
-        <div className="film-grain" aria-hidden="true" />
-        <CursorLight />
-        <Navbar />
-        <div id="main-content">
+        {!isEmbedded && (
+          <>
+            <a className="skip-link" href="#main-content">
+              Skip to content
+            </a>
+            <div className="film-grain" aria-hidden="true" />
+            <CursorLight />
+            <Navbar />
+          </>
+        )}
+        <div
+          id="main-content"
+          data-embed={isEmbedded ? 'true' : undefined}
+          style={isEmbedded ? ({ '--nav-height': '0px' } as React.CSSProperties) : undefined}
+        >
           <Suspense
             fallback={
               <div

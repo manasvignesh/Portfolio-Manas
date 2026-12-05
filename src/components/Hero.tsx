@@ -379,7 +379,7 @@ export function Hero({ onExploreWork }: HeroProps) {
       )}
 
       <div className="hero-scroll-cue font-mono-meta" aria-hidden="true">
-        <span>Scroll to explore</span>
+        <span>Scroll into workspace</span>
         <span className="hero-scroll-cue__line" />
       </div>
     </section>
