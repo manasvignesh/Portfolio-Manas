@@ -3,12 +3,11 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLenis } from '../lib/useLenis';
 import { Hero } from '../components/Hero';
-import { WorkspaceHub } from '../components/WorkspaceHub';
+import { StudioChapterBar } from '../components/StudioChapterBar';
 import { BreakpointShowcase } from '../components/BreakpointShowcase';
 import { PenFightShowcase } from '../components/PenFightShowcase';
-import { MoreWorkExhibition } from '../components/MoreWorkExhibition';
-import { ExperimentsLabSection } from '../components/ExperimentsLabSection';
-import { ResearchOpenSourceSection } from '../components/ResearchOpenSourceSection';
+import { WorkIndexSection } from '../components/WorkIndexSection';
+import { StudioPulseSection } from '../components/StudioPulseSection';
 import { AboutSection, FooterClosing } from '../components/AboutAndClosing';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -51,14 +50,14 @@ export function HomePage() {
         },
       });
 
-      gsap.from('.workspace-hub-head', {
+      gsap.from('.chapter-bar__inner', {
         opacity: 0,
-        y: 26,
-        duration: 0.7,
+        y: 18,
+        duration: 0.55,
         ease: 'power3.out',
         scrollTrigger: {
           trigger: '#workspace',
-          start: 'top 78%',
+          start: 'top 86%',
           once: true,
         },
       });
@@ -67,20 +66,19 @@ export function HomePage() {
     return () => ctx.revert();
   }, []);
 
-  const scrollToWorkspace = () => {
+  const scrollToChapters = () => {
     scrollTo('#workspace', { immediate: reducedMotion });
   };
 
   return (
     <div ref={containerRef}>
       <main id="main-sections">
-        <Hero onExploreWork={scrollToWorkspace} />
-        <WorkspaceHub />
+        <Hero onExploreWork={scrollToChapters} />
+        <StudioChapterBar />
         <BreakpointShowcase />
         <PenFightShowcase />
-        <MoreWorkExhibition />
-        <ExperimentsLabSection compact />
-        <ResearchOpenSourceSection compact />
+        <WorkIndexSection />
+        <StudioPulseSection />
         <AboutSection />
       </main>
       <FooterClosing />

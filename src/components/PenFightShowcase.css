@@ -203,6 +203,19 @@
   font-weight: 600;
 }
 
+.penfight-tab__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red-signal);
+  box-shadow: 0 0 8px rgba(255, 23, 29, 0.85);
+}
+
+.penfight-tab.is-active .penfight-tab__dot {
+  background: #101116;
+  box-shadow: none;
+}
+
 .penfight-frame {
   margin: 0;
   position: relative;
