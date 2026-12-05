@@ -47,8 +47,8 @@ export function WorkIndexSection() {
 
           <div className="paper-index-head__right">
             <p className="paper-index-lead">
-              Hover or focus any index row to inspect its architecture, screenshots, and highlights —
-              no duplicated cards.
+              Systems across accessibility, scheduling constraints, developer tooling, campus
+              workflows, and edge IoT — select any row to inspect.
             </p>
             <Link to="/work" viewTransition className="paper-archive-btn font-mono-meta">
               <span>Full Archive (8)</span>
@@ -72,7 +72,7 @@ export function WorkIndexSection() {
                     type="button"
                     className="paper-row__preview-btn"
                     aria-pressed={isSelected}
-                    aria-label={`Preview ${project.title}: ${project.subtitle}`}
+                    title={`Preview ${project.title}: ${project.subtitle}`}
                     onMouseEnter={() => setActiveIndex(idx)}
                     onFocus={() => setActiveIndex(idx)}
                     onClick={() => setActiveIndex(idx)}
