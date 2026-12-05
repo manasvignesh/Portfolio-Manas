@@ -1,31 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
-import {
-  ArrowUpRight,
-  Check,
-  LampDesk,
-  Laptop,
-  Minimize2,
-  Monitor,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
+import { ArrowUpRight, Check, LampDesk, Volume2, VolumeX } from 'lucide-react';
 import { WORKSPACE_HOTSPOTS, WORKSPACE_PINBOARD, type WorkspaceHotspot } from '../data/portfolio';
 import { useLamp } from '../lib/lampContext';
 import { useLenis } from '../lib/useLenis';
-import { LaptopScreen } from './LaptopScreen';
-import { MonitorScreen } from './MonitorScreen';
 import { RainCanvas } from './RainCanvas';
 import './WorkspaceHub.css';
-
-type SeatPosture = 'dual' | 'monitor' | 'laptop';
-
-const SEAT_CAMERAS: Record<SeatPosture, { px: number; py: number; scale: number }> = {
-  dual: { px: 64.5, py: 57.5, scale: 1.36 },
-  monitor: { px: 63.2, py: 55.6, scale: 1.42 },
-  laptop: { px: 67.5, py: 59.5, scale: 1.44 },
-};
 
 const BOOK_SPINES = ['AI Systems', 'Product Eng', 'Open Source'];
 
@@ -114,34 +95,13 @@ const HOTSPOT_DETAILS: Record<
 export function WorkspaceHub() {
   const navigate = useNavigate();
   const { lampMode, cycleLampMode: cycleSharedLampMode } = useLamp();
-  const { lenis, scrollTo, reducedMotion: contextReduced } = useLenis();
+  const { scrollTo, reducedMotion: contextReduced } = useLenis();
   const stageRef = useRef<HTMLDivElement>(null);
   const depthFrameRef = useRef<HTMLDivElement>(null);
-  const sitTriggerRef = useRef<HTMLButtonElement>(null);
   const audioRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
-  const cameraTlRef = useRef<gsap.core.Timeline | gsap.core.Tween | null>(null);
-  const scrollStopTimerRef = useRef<number>(0);
-  const wasSeatedRef = useRef(false);
-  const lastPointerWasTouchRef = useRef(false);
-  const seatTriggerKeyRef = useRef<'sit-cta' | 'monitor' | 'laptop' | null>(null);
-  const pendingFocusRestoreRef = useRef(false);
 
   const [activeId, setActiveId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
-  const [seatPosture, setSeatPosture] = useState<SeatPosture | null>(null);
-  const [activeControl, setActiveControl] = useState<'monitor' | 'laptop'>('monitor');
-  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
-    typeof window === 'undefined'
-      ? true
-      : window.matchMedia('(min-width: 961px)').matches &&
-        !window.matchMedia('(max-width: 768px)').matches
-  );
-  const [isTouchOnly, setIsTouchOnly] = useState<boolean>(() =>
-    typeof window === 'undefined'
-      ? false
-      : window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches
-  );
-  const [stageSize, setStageSize] = useState({ width: 1440, height: 804 });
   const [rainAudioOn, setRainAudioOn] = useState(false);
   const [cursorNorm, setCursorNorm] = useState({ x: 0.5, y: 0.5, px: 0, py: 0 });
   const [reducedMotion, setReducedMotion] = useState(() =>
@@ -152,281 +112,40 @@ export function WorkspaceHub() {
   const [monitorDiscover, setMonitorDiscover] = useState(false);
   const hasPulsedRef = useRef(false);
 
-  const isEmbedded = typeof window !== 'undefined' && window.self !== window.top;
   const isReduced = reducedMotion || contextReduced;
-  const isSeated = seatPosture !== null;
-  const canSitDesk = isDesktop && !isTouchOnly && !isReduced && !isEmbedded;
-
   const focusedId = activeId ?? pinnedId;
 
-  const standUpFromDesk = useCallback(
-    (restoreFocus = true) => {
-      if (restoreFocus && wasSeatedRef.current) {
-        pendingFocusRestoreRef.current = true;
-      }
-      setSeatPosture(null);
-      setPinnedId(null);
-      setActiveId(null);
-      if (scrollStopTimerRef.current) {
-        window.clearTimeout(scrollStopTimerRef.current);
-        scrollStopTimerRef.current = 0;
-      }
-      document.documentElement.classList.remove('is-desk-seated');
-      lenis?.start();
-    },
-    [lenis]
-  );
-
-  const sitAtDesk = useCallback(
-    (
-      target: SeatPosture,
-      sourceDevice?: 'monitor' | 'laptop',
-      triggerKey: 'sit-cta' | 'monitor' | 'laptop' = 'sit-cta'
-    ) => {
-      if (!canSitDesk) return;
-      if (!seatTriggerKeyRef.current) {
-        seatTriggerKeyRef.current = triggerKey;
-      }
-      if (sourceDevice) {
-        setActiveControl(sourceDevice);
-        setPinnedId(sourceDevice);
-      } else if (target !== 'dual') {
-        setActiveControl(target);
-        setPinnedId(target);
-      }
-      if (scrollStopTimerRef.current) {
-        window.clearTimeout(scrollStopTimerRef.current);
-        scrollStopTimerRef.current = 0;
-      }
-      lenis?.stop();
-      setSeatPosture(target);
-      document.documentElement.classList.add('is-desk-seated');
-    },
-    [canSitDesk, lenis]
-  );
-
   useEffect(() => {
-    const mqDesktop = window.matchMedia('(min-width: 961px)');
-    const mqTouch = window.matchMedia('(pointer: coarse), (hover: none)');
+    if (typeof window === 'undefined' || !window.matchMedia) return;
     const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const syncEnvironment = () => {
-      const desktopOk = mqDesktop.matches && !window.matchMedia('(max-width: 768px)').matches;
-      const touchOk = mqTouch.matches;
-      const reducedOk = mqReduced.matches;
-      setIsDesktop(desktopOk);
-      setIsTouchOnly(touchOk);
-      setReducedMotion(reducedOk);
-      if (!desktopOk || touchOk || reducedOk) {
-        standUpFromDesk(false);
-      }
-    };
-    syncEnvironment();
-    mqDesktop.addEventListener?.('change', syncEnvironment);
-    mqTouch.addEventListener?.('change', syncEnvironment);
-    mqReduced.addEventListener?.('change', syncEnvironment);
-    return () => {
-      mqDesktop.removeEventListener?.('change', syncEnvironment);
-      mqTouch.removeEventListener?.('change', syncEnvironment);
-      mqReduced.removeEventListener?.('change', syncEnvironment);
-    };
-  }, [standUpFromDesk]);
-
-  useEffect(() => {
-    if (!isSeated && pendingFocusRestoreRef.current) {
-      pendingFocusRestoreRef.current = false;
-      const key = seatTriggerKeyRef.current ?? 'sit-cta';
-      seatTriggerKeyRef.current = null;
-      const rafId = window.requestAnimationFrame(() => {
-        if (key === 'sit-cta' && sitTriggerRef.current) {
-          sitTriggerRef.current.focus({ preventScroll: true });
-          return;
-        }
-        const el = document.querySelector<HTMLElement>(
-          `[data-seat-trigger="${key}"]`
-        );
-        if (el) {
-          el.focus({ preventScroll: true });
-        } else {
-          sitTriggerRef.current?.focus({ preventScroll: true });
-        }
-      });
-      return () => window.cancelAnimationFrame(rafId);
-    }
-  }, [isSeated]);
-
-  useEffect(() => {
-    if (!isSeated) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        standUpFromDesk(true);
-      }
-    };
-    const onPointerDown = (e: PointerEvent) => {
-      const target = e.target;
-      if (
-        target instanceof Element &&
-        !target.closest(
-          '.desk-monitor-screen, .desk-laptop-screen, .desk-chair-hud, .workspace-cta-row'
-        )
-      ) {
-        standUpFromDesk(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown, true);
-      document.removeEventListener('pointerdown', onPointerDown);
-    };
-  }, [isSeated, standUpFromDesk]);
+    const syncReduced = () => setReducedMotion(mqReduced.matches);
+    syncReduced();
+    mqReduced.addEventListener?.('change', syncReduced);
+    return () => mqReduced.removeEventListener?.('change', syncReduced);
+  }, []);
 
   useEffect(() => {
     const el = depthFrameRef.current;
     if (!el) return;
-
-    cameraTlRef.current?.kill();
-
-    if (!seatPosture) {
-      if (wasSeatedRef.current) {
-        wasSeatedRef.current = false;
-        if (isReduced) {
-          gsap.set(el, { x: 0, y: 0, xPercent: 0, yPercent: 0, scale: 1, rotateZ: 0 });
-        } else {
-          cameraTlRef.current = gsap
-            .timeline()
-            .to(el, {
-              yPercent: -1.4,
-              scale: 1.16,
-              duration: 0.2,
-              ease: 'power2.in',
-            })
-            .to(el, {
-              x: 0,
-              y: 0,
-              xPercent: 0,
-              yPercent: 0,
-              scale: 1.024,
-              rotateZ: 0,
-              duration: 0.34,
-              ease: 'power3.out',
-              clearProps: 'willChange',
-            });
-        }
-      }
-      return;
-    }
-
-    const cam = SEAT_CAMERAS[seatPosture];
-    const targetX = cam.scale * (50 - cam.px);
-    const targetY = cam.scale * (50 - cam.py);
-
     if (isReduced) {
-      wasSeatedRef.current = true;
-      gsap.set(el, {
-        x: 0,
-        y: 0,
-        xPercent: targetX,
-        yPercent: targetY,
-        scale: cam.scale,
-        rotateZ: 0,
-        transformOrigin: '50% 50%',
-      });
+      gsap.set(el, { x: 0, y: 0, scale: 1 });
       return;
     }
-
-    if (wasSeatedRef.current) {
-      cameraTlRef.current = gsap.to(el, {
-        x: 0,
-        y: 0,
-        xPercent: targetX,
-        yPercent: targetY,
-        scale: cam.scale,
-        rotateZ: 0,
-        transformOrigin: '50% 50%',
-        duration: 0.48,
-        ease: 'power2.inOut',
-        clearProps: 'willChange',
-      });
-    } else {
-      wasSeatedRef.current = true;
-      gsap.set(el, { transformOrigin: '50% 50%', willChange: 'transform' });
-      // Smooth single-fluid sit down: approach desk -> soft chair drop & cushion settle (zero jitter)
-      const stepScale = 1.22;
-      cameraTlRef.current = gsap
-        .timeline()
-        .to(el, {
-          x: 0,
-          y: 0,
-          xPercent: stepScale * (50 - cam.px),
-          yPercent: stepScale * (50 - (cam.py - 4.2)),
-          scale: stepScale,
-          rotateZ: 0,
-          duration: 0.34,
-          ease: 'power2.out',
-        })
-        .to(el, {
-          xPercent: targetX,
-          yPercent: targetY,
-          scale: cam.scale,
-          rotateZ: 0,
-          duration: 0.54,
-          ease: 'power3.out',
-          clearProps: 'willChange',
-        });
-    }
-  }, [isReduced, seatPosture]);
-
-  useEffect(() => {
-    const el = depthFrameRef.current;
-    if (!el || isSeated || wasSeatedRef.current || isReduced) return;
     gsap.to(el, {
       x: cursorNorm.px * -8,
       y: cursorNorm.py * -4.5,
       scale: 1.024,
-      rotateZ: 0,
       duration: 0.32,
       ease: 'power2.out',
       overwrite: 'auto',
     });
-  }, [cursorNorm.px, cursorNorm.py, isReduced, isSeated]);
+  }, [cursorNorm.px, cursorNorm.py, isReduced]);
 
   useEffect(() => {
-    return () => {
-      cameraTlRef.current?.kill();
-      if (scrollStopTimerRef.current) window.clearTimeout(scrollStopTimerRef.current);
-      document.documentElement.classList.remove('is-desk-seated');
-      lenis?.start();
-    };
-  }, [lenis]);
-
-  useLayoutEffect(() => {
-    const el = depthFrameRef.current;
-    if (!el) return;
-
-    const measure = () => {
-      const w = el.clientWidth;
-      const h = el.clientHeight;
-      if (w > 0 && h > 0) {
-        setStageSize({ width: w, height: h });
-      }
-    };
-
-    measure();
-    if (!('ResizeObserver' in window)) return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setReducedMotion(reduced);
-
     let observer: IntersectionObserver | null = null;
     let pulseTimer = 0;
 
-    if (!reduced && stageRef.current && !hasPulsedRef.current && 'IntersectionObserver' in window) {
+    if (!isReduced && stageRef.current && !hasPulsedRef.current && 'IntersectionObserver' in window) {
       observer = new IntersectionObserver(
         (entries) => {
           if (entries.some((entry) => entry.isIntersecting) && !hasPulsedRef.current) {
@@ -449,9 +168,8 @@ export function WorkspaceHub() {
         audioRef.current = null;
       }
     };
-  }, []);
+  }, [isReduced]);
 
-  // Play subtle physical click impulse only on explicit user lamp click
   const playLampClick = () => {
     try {
       const AudioCtx =
@@ -478,7 +196,7 @@ export function WorkspaceHub() {
         }, 120);
       }
     } catch {
-      // Audio click is strictly optional enhancement
+      // Optional audio feedback
     }
   };
 
@@ -539,7 +257,7 @@ export function WorkspaceHub() {
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reducedMotion || !stageRef.current) return;
+    if (isReduced || !stageRef.current) return;
     const rect = stageRef.current.getBoundingClientRect();
     const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
     const y = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
@@ -582,16 +300,13 @@ export function WorkspaceHub() {
       id="workspace"
       className={`workspace-section is-lamp-${lampMode} ${
         monitorDiscover ? 'has-monitor-cue' : ''
-      } ${isSeated ? 'is-seated' : ''}`}
+      }`}
       aria-labelledby="workspace-hub-heading"
     >
       <div className="workspace-panorama">
         <div
           ref={stageRef}
           className="workspace-stage"
-          onPointerDownCapture={(e) => {
-            lastPointerWasTouchRef.current = e.pointerType === 'touch';
-          }}
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
         >
@@ -599,7 +314,7 @@ export function WorkspaceHub() {
             ref={depthFrameRef}
             className="workspace-depth-frame"
             style={
-              reducedMotion
+              isReduced
                 ? undefined
                 : ({
                     '--ws-mx': `${(cursorNorm.x * 100).toFixed(1)}%`,
@@ -625,7 +340,7 @@ export function WorkspaceHub() {
 
             {/* Animated falling rain masked inside the left rainy city window panes */}
             <RainCanvas
-              active={!reducedMotion && !isSeated}
+              active={!isReduced}
               intense={rainAudioOn}
               className="workspace-rain-layer"
             />
@@ -670,71 +385,13 @@ export function WorkspaceHub() {
 
             {/* Ambient screen light spill onto wall, keyboard, and laptop deck */}
             <div
-              className={`desk-monitor-spill ${
-                focusedId === 'monitor' || (isSeated && activeControl === 'monitor')
-                  ? 'is-hovered'
-                  : ''
-              }`}
+              className={`desk-monitor-spill ${focusedId === 'monitor' ? 'is-hovered' : ''}`}
               aria-hidden="true"
             />
             <div
-              className={`desk-laptop-spill ${
-                focusedId === 'laptop' || (isSeated && activeControl === 'laptop')
-                  ? 'is-hovered'
-                  : ''
-              }`}
+              className={`desk-laptop-spill ${focusedId === 'laptop' ? 'is-hovered' : ''}`}
               aria-hidden="true"
             />
-
-            {/* Live embedded interactive Chrome browsers inside PC Monitor and Dev Laptop */}
-            {isDesktop && !isEmbedded && (
-              <>
-                <MonitorScreen
-                  isHovered={
-                    focusedId === 'monitor' || (isSeated && activeControl === 'monitor')
-                  }
-                  isInteracting={isSeated}
-                  isSeated={isSeated}
-                  canSit={canSitDesk}
-                  onActivate={() => {
-                    if (canSitDesk && !lastPointerWasTouchRef.current) {
-                      sitAtDesk('monitor', 'monitor', 'monitor');
-                    } else {
-                      scrollTo('#breakpoint', { immediate: isReduced });
-                    }
-                  }}
-                  onDeactivate={() => standUpFromDesk(true)}
-                  onHoverChange={(hovered) => {
-                    if (hovered && isSeated) setActiveControl('monitor');
-                    setActiveId((prev) =>
-                      hovered ? 'monitor' : prev === 'monitor' ? null : prev
-                    );
-                  }}
-                />
-
-                <LaptopScreen
-                  stageSize={stageSize}
-                  isHovered={
-                    focusedId === 'laptop' || (isSeated && activeControl === 'laptop')
-                  }
-                  isInteracting={isSeated}
-                  isSeated={isSeated}
-                  canSit={canSitDesk}
-                  onActivate={() => {
-                    if (canSitDesk && !lastPointerWasTouchRef.current) {
-                      sitAtDesk('laptop', 'laptop', 'laptop');
-                    } else {
-                      navigate('/experiments', { viewTransition: true });
-                    }
-                  }}
-                  onDeactivate={() => standUpFromDesk(true)}
-                  onHoverChange={(hovered) => {
-                    if (hovered && isSeated) setActiveControl('laptop');
-                    setActiveId((prev) => (hovered ? 'laptop' : prev === 'laptop' ? null : prev));
-                  }}
-                />
-              </>
-            )}
 
             {/* Real ink sketch annotations that clarify on open notebook pages */}
             <div
@@ -798,117 +455,56 @@ export function WorkspaceHub() {
               </ul>
             </div>
 
-            {/* Subtle screen glow rims replacing harsh debug rectangles */}
+            {/* Subtle bezel rim shimmer on hover */}
             <div
               className={`desk-monitor-shimmer ${
-                focusedId === 'monitor' || (isSeated && activeControl === 'monitor')
-                  ? 'is-highlighted'
-                  : ''
+                focusedId === 'monitor' ? 'is-highlighted' : ''
               }`}
               aria-hidden="true"
             />
             <div
               className={`desk-laptop-shimmer ${
-                focusedId === 'laptop' || (isSeated && activeControl === 'laptop')
-                  ? 'is-highlighted'
-                  : ''
+                focusedId === 'laptop' ? 'is-highlighted' : ''
               }`}
               aria-hidden="true"
             />
 
-            {/* Accessible interactive hotspot hitboxes for surrounding desk objects (PC & laptop host live browsers directly) */}
-            {WORKSPACE_HOTSPOTS.filter((spot) => spot.id !== 'monitor' && spot.id !== 'laptop').map(
-              (spot) => {
-                const isActive = focusedId === spot.id;
-                return (
-                  <button
-                    key={spot.id}
-                    type="button"
-                    className={`workspace-hotspot workspace-hotspot--${spot.id} ${
-                      isActive ? 'is-active' : ''
-                    }`}
-                    style={{
-                      left: `${spot.xPercent}%`,
-                      top: `${spot.yPercent}%`,
-                      width: `${spot.widthPercent}%`,
-                      height: `${spot.heightPercent}%`,
-                    }}
-                    aria-label={`${spot.objectLabel}: open ${spot.destinationLabel}`}
-                    onMouseEnter={() => setActiveId(spot.id)}
-                    onFocus={() => setActiveId(spot.id)}
-                    onBlur={() => setActiveId((prev) => (prev === spot.id ? null : prev))}
-                    onClick={() => goToHotspot(spot)}
-                  >
-                    <span className="workspace-hotspot__pip" aria-hidden="true" />
-                    <span className="workspace-hotspot__pill">
-                      <span className="workspace-hotspot__obj">{spot.objectLabel}</span>
-                      <span className="workspace-hotspot__sep" aria-hidden="true">
-                        &rarr;
-                      </span>
-                      <span className="workspace-hotspot__dest">{spot.destinationLabel}</span>
+            {/* Accessible interactive hotspot hitboxes for all desk stations (clean atmospheric photo, zero Chrome overlays) */}
+            {WORKSPACE_HOTSPOTS.map((spot) => {
+              const isActive = focusedId === spot.id;
+              return (
+                <button
+                  key={spot.id}
+                  type="button"
+                  className={`workspace-hotspot workspace-hotspot--${spot.id} ${
+                    isActive ? 'is-active' : ''
+                  }`}
+                  style={{
+                    left: `${spot.xPercent}%`,
+                    top: `${spot.yPercent}%`,
+                    width: `${spot.widthPercent}%`,
+                    height: `${spot.heightPercent}%`,
+                  }}
+                  aria-label={`${spot.objectLabel}: open ${spot.destinationLabel}`}
+                  onMouseEnter={() => setActiveId(spot.id)}
+                  onFocus={() => setActiveId(spot.id)}
+                  onBlur={() => setActiveId((prev) => (prev === spot.id ? null : prev))}
+                  onClick={() => goToHotspot(spot)}
+                >
+                  <span className="workspace-hotspot__pip" aria-hidden="true" />
+                  <span className="workspace-hotspot__pill">
+                    <span className="workspace-hotspot__obj">{spot.objectLabel}</span>
+                    <span className="workspace-hotspot__sep" aria-hidden="true">
+                      &rarr;
                     </span>
-                  </button>
-                );
-              }
-            )}
+                    <span className="workspace-hotspot__dest">{spot.destinationLabel}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           <div className="workspace-stage-scrim" aria-hidden="true" />
-          <div className="desk-seated-vignette" aria-hidden="true" />
-
-          {/* Floating Cinema Chair Control HUD when seated in front of dual monitors */}
-          {isSeated && (
-            <div className="desk-chair-hud" role="toolbar" aria-label="Seated desk controls">
-              <div className="desk-chair-hud__status">
-                <span className="desk-chair-hud__dot" aria-hidden="true" />
-                <span className="font-mono-meta">
-                  SEATED AT DESK · SCREENING{' '}
-                  <strong>{activeControl === 'laptop' ? 'DEV LAPTOP' : 'PC MONITOR'}</strong>
-                </span>
-              </div>
-
-              <div className="desk-chair-hud__views" role="group" aria-label="Chair viewing angle">
-                <button
-                  type="button"
-                  className={`chair-view-btn font-mono-meta ${
-                    seatPosture === 'dual' ? 'is-active' : ''
-                  }`}
-                  onClick={() => sitAtDesk('dual')}
-                >
-                  Both Screens
-                </button>
-                <button
-                  type="button"
-                  className={`chair-view-btn font-mono-meta ${
-                    seatPosture === 'monitor' ? 'is-active' : ''
-                  }`}
-                  onClick={() => sitAtDesk('monitor', 'monitor')}
-                >
-                  <Monitor size={12} aria-hidden="true" />
-                  <span>PC</span>
-                </button>
-                <button
-                  type="button"
-                  className={`chair-view-btn font-mono-meta ${
-                    seatPosture === 'laptop' ? 'is-active' : ''
-                  }`}
-                  onClick={() => sitAtDesk('laptop', 'laptop')}
-                >
-                  <Laptop size={12} aria-hidden="true" />
-                  <span>Laptop</span>
-                </button>
-              </div>
-
-              <button
-                type="button"
-                className="chair-stand-btn font-mono-meta"
-                onClick={() => standUpFromDesk(true)}
-              >
-                <Minimize2 size={12} aria-hidden="true" />
-                <span>Stand Up (Esc)</span>
-              </button>
-            </div>
-          )}
         </div>
 
         {/* Left editorial overlay anchored directly over the rainy left window edge */}
@@ -935,26 +531,6 @@ export function WorkspaceHub() {
                 <span>Explore Projects</span>
                 <ArrowUpRight size={16} aria-hidden="true" />
               </a>
-
-              {canSitDesk && (
-                <button
-                  ref={sitTriggerRef}
-                  type="button"
-                  data-seat-trigger="sit-cta"
-                  className="ambient-toggle is-sit-cta"
-                  onPointerDown={(e) => {
-                    lastPointerWasTouchRef.current = e.pointerType === 'touch';
-                  }}
-                  onClick={() => {
-                    if (lastPointerWasTouchRef.current) return;
-                    sitAtDesk('dual', undefined, 'sit-cta');
-                  }}
-                  title="Sit in the studio chair and control both live Chrome displays"
-                >
-                  <Monitor size={14} aria-hidden="true" />
-                  <span>Sit at Desk</span>
-                </button>
-              )}
 
               <button
                 type="button"
@@ -1032,7 +608,7 @@ export function WorkspaceHub() {
                 </div>
               ) : (
                 <p className="workspace-inspector__hint">
-                  Click the PC monitor or MacBook to sit at the desk and browse live Chrome inside both screens.
+                  Hover the monitor, laptop, lamp, Polaroids, books or controller — click to enter.
                 </p>
               )}
             </div>

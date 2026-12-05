@@ -21,24 +21,6 @@
   background: #0b0d12;
 }
 
-.workspace-section.is-seated .workspace-stage {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  width: 100vw;
-  height: 100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #06080c;
-}
-
-.workspace-section.is-seated .workspace-depth-frame {
-  width: min(100vw, calc(100dvh * 1376 / 768));
-  height: auto;
-  flex-shrink: 0;
-}
-
 .workspace-depth-frame {
   --ws-mx: 50%;
   --ws-my: 50%;
@@ -573,11 +555,6 @@
   pointer-events: none;
 }
 
-.workspace-hotspot--monitor .workspace-hotspot__pip,
-.workspace-hotspot--laptop .workspace-hotspot__pip {
-  display: none;
-}
-
 .workspace-section.has-monitor-cue .desk-monitor-shimmer {
   animation: monitorDiscoverBorder 2.6s var(--ease-cinema) 1 both;
 }
@@ -692,141 +669,6 @@
   transition: opacity 380ms var(--ease-cinema), transform 420ms var(--ease-cinema);
 }
 
-.workspace-section.is-seated .workspace-overlay-shell {
-  opacity: 0;
-  transform: translateX(-28px);
-}
-
-.workspace-section.is-seated .workspace-copy {
-  pointer-events: none;
-}
-
-.workspace-section.is-seated .workspace-stage-scrim {
-  opacity: 0.2;
-  transition: opacity 420ms ease;
-}
-
-/* Seated 1st-person peripheral chair vignette */
-.desk-seated-vignette {
-  position: absolute;
-  inset: 0;
-  z-index: 12;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    ellipse 74% 72% at 52% 52%,
-    transparent 52%,
-    rgba(6, 8, 12, 0.42) 82%,
-    rgba(4, 5, 9, 0.84) 100%
-  );
-  transition: opacity 520ms var(--ease-cinema);
-}
-
-.workspace-section.is-seated .desk-seated-vignette {
-  opacity: 1;
-}
-
-/* Floating top Cinema Chair Control HUD while seated */
-.desk-chair-hud {
-  position: fixed;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 65;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.42rem 0.72rem;
-  border-radius: 999px;
-  background: rgba(10, 12, 18, 0.94);
-  border: 1px solid rgba(224, 221, 215, 0.18);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
-  white-space: nowrap;
-  animation: chairHudEnter 320ms var(--ease-cinema) both;
-}
-
-@keyframes chairHudEnter {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -10px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-
-.desk-chair-hud__status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.66rem;
-  letter-spacing: 0.05em;
-  color: rgba(224, 221, 215, 0.76);
-  padding-right: 0.55rem;
-  border-right: 1px solid rgba(224, 221, 215, 0.14);
-}
-
-.desk-chair-hud__status strong {
-  color: var(--amber-tungsten);
-  font-weight: 600;
-}
-
-.desk-chair-hud__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 8px rgba(74, 222, 128, 0.85);
-}
-
-.desk-chair-hud__views {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.chair-view-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.28rem;
-  padding: 0.3rem 0.62rem;
-  border-radius: 999px;
-  font-size: 0.64rem;
-  color: var(--ivory-muted);
-  border: 1px solid transparent;
-  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
-}
-
-.chair-view-btn:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.chair-view-btn.is-active {
-  background: rgba(213, 139, 67, 0.22);
-  border-color: rgba(213, 139, 67, 0.65);
-  color: #ffe3b5;
-}
-
-.chair-stand-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.32rem 0.68rem;
-  border-radius: 999px;
-  font-size: 0.64rem;
-  color: #ffffff;
-  background: rgba(255, 23, 29, 0.22);
-  border: 1px solid rgba(255, 23, 29, 0.58);
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-
-.chair-stand-btn:hover {
-  background: var(--red-signal);
-  border-color: var(--red-signal);
-}
-
 .workspace-copy {
   pointer-events: auto;
   max-width: 298px;
@@ -887,12 +729,6 @@
 .workspace-cta-row > .ambient-toggle {
   flex: 1 1 auto;
   justify-content: center;
-}
-
-.workspace-cta-row > .ambient-toggle.is-sit-cta {
-  flex: 1 0 100%;
-  border-color: rgba(213, 139, 67, 0.48);
-  color: var(--ivory-warm);
 }
 
 .ambient-toggle {
@@ -1077,11 +913,8 @@
   .desk-books-overlay,
   .desk-polaroid,
   .desk-notebook-ink,
-  .desk-monitor-screen,
-  .desk-laptop-screen,
   .desk-monitor-spill,
   .desk-laptop-spill,
-  .desk-chair-hud,
   .desk-lamp-switch,
   .desk-mug-mark,
   .workspace-hotspot,
@@ -1119,13 +952,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .workspace-section:not(.is-seated) .workspace-depth-frame {
-    transform: none;
-  }
-
   .workspace-depth-frame,
   .workspace-overlay-shell,
-  .desk-chair-hud,
   .workspace-lamp-cone,
   .workspace-edison-glow {
     animation: none;
