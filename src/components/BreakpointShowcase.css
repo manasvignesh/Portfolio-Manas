@@ -4,6 +4,8 @@
   background: var(--bg-midnight);
   overflow: hidden;
   border-top: 1px solid rgba(224, 221, 215, 0.06);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 .breakpoint-backdrop {
@@ -45,13 +47,14 @@
 .section-back-crumb {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 0.45rem;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ivory-subtle);
-  margin-bottom: 0.9rem;
+  color: rgba(224, 221, 215, 0.76);
+  margin-bottom: 0.45rem;
   transition: color var(--dur-fast) ease;
 }
 
@@ -187,17 +190,25 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  min-height: 44px;
   font-family: var(--font-mono);
   font-size: 0.76rem;
   letter-spacing: 0.05em;
   color: var(--ivory-warm);
+  transition: color var(--dur-fast) ease;
+}
+
+.case-study-link span {
   border-bottom: 1px solid rgba(255, 23, 29, 0.6);
-  padding-bottom: 0.18rem;
-  transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+  padding-bottom: 0.15rem;
+  transition: border-color var(--dur-fast) ease;
 }
 
 .case-study-link:hover {
   color: var(--red-signal);
+}
+
+.case-study-link:hover span {
   border-color: var(--red-signal);
 }
 
@@ -308,7 +319,9 @@
 }
 
 .phone-tab {
-  padding: 0.36rem 0.74rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.45rem 0.85rem;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
   background: rgba(19, 21, 29, 0.75);
@@ -324,8 +337,8 @@
 }
 
 .phone-tab.is-active {
-  background: var(--red-signal);
-  border-color: var(--red-signal);
+  background: #d10c13;
+  border-color: #d10c13;
   color: #ffffff;
 }
 

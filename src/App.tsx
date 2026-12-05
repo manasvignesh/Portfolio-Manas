@@ -1,6 +1,9 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-router-dom';
+import { LenisProvider } from './lib/useLenis';
+import { LampProvider } from './lib/lampContext';
 import { Navbar } from './components/Navbar';
+import { CursorLight } from './components/CursorLight';
 import { HomePage } from './pages/HomePage';
 
 const WorkArchivePage = lazy(() =>
@@ -19,45 +22,59 @@ const AboutPage = lazy(() =>
   import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
 );
 
-export function App() {
+function RootLayout() {
   return (
-    <BrowserRouter>
-      <a className="skip-link" href="#main-content">
-        Skip to content
-      </a>
-      <div className="film-grain" aria-hidden="true" />
-      <Navbar />
-      <div id="main-content">
-        <Suspense
-          fallback={
-            <div
-              style={{
-                minHeight: '100vh',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.78rem',
-                color: 'var(--ivory-muted)',
-              }}
-            >
-              Loading view…
-            </div>
-          }
-        >
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/work" element={<WorkArchivePage />} />
-            <Route path="/work/:slug" element={<ProjectDetailPage />} />
-            <Route path="/experiments" element={<ExperimentsPage />} />
-            <Route path="/research" element={<ResearchPage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
-      </div>
-    </BrowserRouter>
+    <LampProvider>
+      <LenisProvider>
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
+        <div className="film-grain" aria-hidden="true" />
+        <CursorLight />
+        <Navbar />
+        <div id="main-content">
+          <Suspense
+            fallback={
+              <div
+                style={{
+                  minHeight: '100vh',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.78rem',
+                  color: 'var(--ivory-muted)',
+                }}
+              >
+                Loading view…
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
+        </div>
+      </LenisProvider>
+    </LampProvider>
   );
+}
+
+const router = createBrowserRouter([
+  {
+    element: <RootLayout />,
+    children: [
+      { path: '/', element: <HomePage /> },
+      { path: '/work', element: <WorkArchivePage /> },
+      { path: '/work/:slug', element: <ProjectDetailPage /> },
+      { path: '/experiments', element: <ExperimentsPage /> },
+      { path: '/research', element: <ResearchPage /> },
+      { path: '/about', element: <AboutPage /> },
+      { path: '*', element: <Navigate to="/" replace /> },
+    ],
+  },
+]);
+
+export function App() {
+  return <RouterProvider router={router} />;
 }
 
 export default App;

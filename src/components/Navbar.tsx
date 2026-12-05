@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { FileDown, Menu, X } from 'lucide-react';
 import { IDENTITY } from '../data/portfolio';
+import { formatISTTime } from '../lib/formatIst';
 import './Navbar.css';
 
 const NAV_ITEMS = [
@@ -11,20 +12,6 @@ const NAV_ITEMS = [
   { label: 'Research', to: '/research' },
   { label: 'About', to: '/about' },
 ];
-
-function formatISTTime(): string {
-  try {
-    const formatted = new Intl.DateTimeFormat('en-IN', {
-      timeZone: 'Asia/Kolkata',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    }).format(new Date());
-    return `${formatted} IST`;
-  } catch {
-    return 'IST';
-  }
-}
 
 export function Navbar() {
   const [istTime, setIstTime] = useState<string>(formatISTTime);
@@ -51,7 +38,7 @@ export function Navbar() {
   return (
     <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="site-header__inner">
-        <Link className="brand-wordmark" to="/" aria-label="Manas Vignesh Varma — Home">
+        <Link className="brand-wordmark" to="/" viewTransition aria-label="Manas Vignesh Varma — Home">
           <span className="brand-wordmark__glyph" aria-hidden="true">
             &lt;/&gt;
           </span>
@@ -69,6 +56,7 @@ export function Navbar() {
                 key={item.to}
                 to={item.to}
                 end={item.to === '/'}
+                viewTransition
                 className={({ isActive }) =>
                   `nav-links__item ${isActive || isProjectsMatch ? 'is-active' : ''}`
                 }
@@ -91,7 +79,8 @@ export function Navbar() {
             <span>Résumé</span>
           </a>
 
-          <div className="ist-clock" aria-label={`Current local time in Hyderabad: ${istTime}`}>
+          <div className="ist-clock" title={`Current local time in Hyderabad: ${istTime}`}>
+            <span className="sr-only">Hyderabad local time</span>
             <span className="ist-clock__value">{istTime}</span>
             <span className="ist-clock__dot" aria-hidden="true" />
           </div>
@@ -117,6 +106,7 @@ export function Navbar() {
                 key={item.to}
                 to={item.to}
                 end={item.to === '/'}
+                viewTransition
                 className={({ isActive }) =>
                   `mobile-drawer__link ${isActive ? 'is-active' : ''}`
                 }

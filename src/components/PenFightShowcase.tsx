@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useViewTransitionState } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Flame, Gamepad2, Play, Smartphone, Sparkles, Zap } from 'lucide-react';
 import { FEATURED_PEN_FIGHT } from '../data/portfolio';
 import { PenFlickDemo } from './PenFlickDemo';
@@ -18,6 +18,7 @@ type VisualMode = 'classroom' | 'gameplay' | 'interactive';
 
 export function PenFightShowcase() {
   const [mode, setMode] = useState<VisualMode>('classroom');
+  const isTransitioningToCase = useViewTransitionState('/work/pen-fight');
 
   return (
     <section
@@ -34,15 +35,20 @@ export function PenFightShowcase() {
         {/* Left Editorial Column matching Screen 05 Reference */}
         <div className="penfight-copy">
           <div className="penfight-top-meta">
-            <Link to="/work" className="section-back-crumb">
+            <Link to="/work" viewTransition className="section-back-crumb">
               <ArrowLeft size={14} aria-hidden="true" />
               <span>Projects · 02 / Flagship Game Build</span>
             </Link>
             <span className="status-chip status-chip--amber">{FEATURED_PEN_FIGHT.status}</span>
           </div>
 
-          <h2 id="penfight-heading" className="penfight-title font-display">
-            PEN FIGHT
+          <h2
+            id="penfight-heading"
+            className="penfight-title font-display"
+            style={isTransitioningToCase ? { viewTransitionName: 'project-title-pen-fight' } : undefined}
+          >
+            <span className="penfight-title__ivory">PEN </span>
+            <span className="penfight-title__red">FIGHT</span>
           </h2>
 
           <p className="penfight-sub-spaced font-mono-meta">THE AURA WARS</p>
@@ -101,7 +107,7 @@ export function PenFightShowcase() {
               <Flame size={16} aria-hidden="true" />
               <span>{mode === 'interactive' ? 'View Classroom Art' : 'Try Desk Flick Demo'}</span>
             </button>
-            <Link to="/work/pen-fight" className="case-study-link">
+            <Link to="/work/pen-fight" viewTransition className="case-study-link">
               <span>Full Case Study</span>
               <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
@@ -142,7 +148,10 @@ export function PenFightShowcase() {
           </div>
 
           {mode === 'classroom' && (
-            <figure className="penfight-frame">
+            <figure
+              className="penfight-frame"
+              style={isTransitioningToCase ? { viewTransitionName: 'project-media-pen-fight' } : undefined}
+            >
               <img
                 src="/assets/projects/pen-fight/classroom-match.webp"
                 alt="Pen Fight classroom desk duel artwork with warm afternoon sunlight"
@@ -155,8 +164,8 @@ export function PenFightShowcase() {
                 <img
                   src="/assets/projects/pen-fight/arena-poster.jpg"
                   alt="Pen Fight Arena live Whip Crit impact frame"
-                  width={180}
-                  height={280}
+                  width={168}
+                  height={311}
                   loading="lazy"
                 />
                 <span className="font-mono-meta">Arena Replay Frame</span>
@@ -168,12 +177,17 @@ export function PenFightShowcase() {
           )}
 
           {mode === 'gameplay' && (
-            <figure className="penfight-frame">
+            <figure
+              className="penfight-frame"
+              style={isTransitioningToCase ? { viewTransitionName: 'project-media-pen-fight' } : undefined}
+            >
               <video
                 className="penfight-frame__video"
                 controls
                 playsInline
-                preload="metadata"
+                preload="none"
+                width={640}
+                height={420}
                 poster="/assets/projects/pen-fight/arena-poster.jpg"
               >
                 <source src="/assets/projects/pen-fight/arena.webm" type="video/webm" />

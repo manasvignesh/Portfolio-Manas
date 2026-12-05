@@ -4,6 +4,8 @@
   background: linear-gradient(135deg, #0d0e13 0%, #141216 55%, #1c1410 100%);
   overflow: hidden;
   border-top: 1px solid rgba(224, 221, 215, 0.06);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 .penfight-ambient {
@@ -41,8 +43,12 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  justify-content: flex-start;
+  gap: 0.55rem 0.9rem;
+}
+
+.penfight-top-meta .section-back-crumb {
+  margin-bottom: 0;
 }
 
 .status-chip {
@@ -69,6 +75,13 @@
   margin: 0.35rem 0 0;
   font-size: clamp(3.8rem, 8.8vw, 6.8rem);
   line-height: 0.88;
+}
+
+.penfight-title__ivory {
+  color: var(--ivory-warm);
+}
+
+.penfight-title__red {
   color: var(--red-signal);
 }
 
@@ -114,13 +127,17 @@
 
 .pen-roster-strip {
   margin-top: 1.35rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 390px;
+  gap: 0.5rem;
 }
 
 .pen-roster-chip {
-  padding: 0.32rem 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.38rem 0.55rem;
   border-radius: 8px;
   border: 1px solid var(--border-subtle);
   background: rgba(255, 255, 255, 0.03);
@@ -162,8 +179,9 @@
 .penfight-tab {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 0.38rem;
-  padding: 0.46rem 0.88rem;
+  padding: 0.5rem 0.92rem;
   border-radius: 999px;
   border: 1px solid var(--border-strong);
   background: rgba(22, 24, 33, 0.92);

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useLenis } from '../lib/useLenis';
 import { Hero } from '../components/Hero';
 import { WorkspaceHub } from '../components/WorkspaceHub';
 import { BreakpointShowcase } from '../components/BreakpointShowcase';
@@ -8,12 +9,13 @@ import { PenFightShowcase } from '../components/PenFightShowcase';
 import { MoreWorkExhibition } from '../components/MoreWorkExhibition';
 import { ExperimentsLabSection } from '../components/ExperimentsLabSection';
 import { ResearchOpenSourceSection } from '../components/ResearchOpenSourceSection';
-import { AboutAndClosing } from '../components/AboutAndClosing';
+import { AboutSection, FooterClosing } from '../components/AboutAndClosing';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function HomePage() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollTo, reducedMotion } = useLenis();
 
   useEffect(() => {
     document.title = 'AFTER HOURS — Y. Manas Vignesh Varma';
@@ -37,8 +39,8 @@ export function HomePage() {
         },
       });
 
-      gsap.to('.hero-copy-parallax', {
-        y: -36,
+      gsap.to(['.hero-copy-parallax', '.hero-title-layer'], {
+        y: -32,
         opacity: 0.28,
         ease: 'none',
         scrollTrigger: {
@@ -66,23 +68,22 @@ export function HomePage() {
   }, []);
 
   const scrollToWorkspace = () => {
-    const target = document.getElementById('workspace');
-    if (!target) return;
-    target.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-    });
+    scrollTo('#workspace', { immediate: reducedMotion });
   };
 
   return (
     <div ref={containerRef}>
-      <Hero onExploreWork={scrollToWorkspace} />
-      <WorkspaceHub />
-      <BreakpointShowcase />
-      <PenFightShowcase />
-      <MoreWorkExhibition />
-      <ExperimentsLabSection compact />
-      <ResearchOpenSourceSection compact />
-      <AboutAndClosing />
+      <main id="main-sections">
+        <Hero onExploreWork={scrollToWorkspace} />
+        <WorkspaceHub />
+        <BreakpointShowcase />
+        <PenFightShowcase />
+        <MoreWorkExhibition />
+        <ExperimentsLabSection compact />
+        <ResearchOpenSourceSection compact />
+        <AboutSection />
+      </main>
+      <FooterClosing />
     </div>
   );
 }

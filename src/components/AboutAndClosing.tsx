@@ -16,10 +16,9 @@ function BeyondIcon({ kind }: { kind: 'trophy' | 'users' | 'badge' | 'code' }) {
   }
 }
 
-export function AboutAndClosing() {
+export function AboutSection() {
   return (
-    <>
-      <section id="about" className="about-section" aria-labelledby="about-curiosity-heading">
+    <section id="about" className="about-section" aria-labelledby="about-curiosity-heading">
         <div className="about-window-backdrop" aria-hidden="true">
           <img
             src="/assets/env/about-window.webp"
@@ -35,7 +34,9 @@ export function AboutAndClosing() {
             <p className="section-eyebrow font-mono-meta">ABOUT ME</p>
             <h2 id="about-curiosity-heading" className="about-headline font-display">
               <span className="about-headline__top">{IDENTITY.aboutHeadlineTop}</span>
-              <span className="about-headline__red">{IDENTITY.aboutHeadlineAccent}</span>
+              <span className="about-headline__accent font-serif-accent">
+                {IDENTITY.aboutHeadlineAccent.toLowerCase()}
+              </span>
             </h2>
             <p className="about-bio">{IDENTITY.aboutBio}</p>
             <p className="about-edu-line">
@@ -107,19 +108,23 @@ export function AboutAndClosing() {
           </aside>
         </div>
       </section>
+  );
+}
 
+export function FooterClosing() {
+  return (
       <footer id="contact" className="closing-section">
         <div className="container">
           <div className="closing-card">
             <div>
               <p className="section-eyebrow font-mono-meta">AFTER HOURS · OPEN INBOX</p>
               <h2 className="closing-headline font-display">
-                LET&apos;S BUILD <span>SOMETHING.</span>
+                LET&apos;S BUILD <span className="font-serif-accent">something.</span>
               </h2>
               <p className="closing-copy">
                 Ideas, collaborations, or just a good conversation about technology — my inbox is
                 open at{' '}
-                <a href={`mailto:${IDENTITY.links.email}`} style={{ color: '#ffffff', textDecoration: 'underline' }}>
+                <a href={`mailto:${IDENTITY.links.email}`} className="closing-email-link">
                   {IDENTITY.links.email}
                 </a>
                 .
@@ -169,10 +174,18 @@ export function AboutAndClosing() {
 
           <div className="site-footer">
             <span>{IDENTITY.fullName} · {IDENTITY.location}</span>
-            <span>AFTER HOURS PORTFOLIO · NO TRACKERS · NO PLACEHOLDERS</span>
+            <span>AFTER HOURS PORTFOLIO · NO TRACKERS</span>
           </div>
         </div>
       </footer>
+  );
+}
+
+export function AboutAndClosing() {
+  return (
+    <>
+      <AboutSection />
+      <FooterClosing />
     </>
   );
 }

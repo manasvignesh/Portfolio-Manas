@@ -1,0 +1,70 @@
+.cursor-light-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 55;
+  overflow: hidden;
+}
+
+.cursor-light-glow,
+.cursor-light-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.cursor-light-glow {
+  width: 420px;
+  height: 420px;
+  margin-left: -210px;
+  margin-top: -210px;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle,
+    rgba(213, 139, 67, 0.08) 0%,
+    rgba(213, 139, 67, 0.03) 38%,
+    transparent 72%
+  );
+  transition: opacity 240ms ease;
+}
+
+.cursor-light-dot {
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  margin-top: -4px;
+  transition: opacity 180ms ease;
+}
+
+.cursor-light-dot__core {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--ivory-warm);
+  box-shadow: 0 0 10px rgba(213, 139, 67, 0.45);
+  transition: transform 180ms var(--ease-snappy),
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.cursor-light-layer.is-visible:not(.is-suppressed) .cursor-light-glow,
+.cursor-light-layer.is-visible:not(.is-suppressed) .cursor-light-dot {
+  opacity: 1;
+}
+
+.cursor-light-layer.is-hovering .cursor-light-dot__core {
+  transform: scale(1.9);
+  background: #ffffff;
+  box-shadow: 0 0 14px rgba(213, 139, 67, 0.78);
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-light-layer {
+    display: none;
+  }
+}

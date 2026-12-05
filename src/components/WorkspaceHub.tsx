@@ -1,40 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Check, ChevronRight, LampDesk, Volume2, VolumeX } from 'lucide-react';
+import gsap from 'gsap';
+import { ArrowUpRight, Check, LampDesk, Volume2, VolumeX } from 'lucide-react';
 import { WORKSPACE_HOTSPOTS, WORKSPACE_PINBOARD, type WorkspaceHotspot } from '../data/portfolio';
+import { useLamp } from '../lib/lampContext';
+import { useLenis } from '../lib/useLenis';
 import { RainCanvas } from './RainCanvas';
 import './WorkspaceHub.css';
 
 const BOOK_SPINES = ['AI Systems', 'Product Eng', 'Open Source'];
-
-type LampMode = 'warm' | 'bright' | 'night';
-
-const MONITOR_SLIDES = [
-  {
-    slug: 'breakpoint',
-    eyebrow: 'GOOGLE PLAY · LIVE APP',
-    title: 'BREAKPOINT',
-    line: 'Tech news reels & creator feed.',
-    image: '/assets/projects/breakpoint/screen-2.webp',
-    route: '/work/breakpoint',
-  },
-  {
-    slug: 'pen-fight',
-    eyebrow: 'PHYSICS ARENA · PLAYABLE BUILD',
-    title: 'PEN FIGHT',
-    line: 'Physics desk duels & unlockable pens.',
-    image: '/assets/projects/pen-fight/arena-poster.jpg',
-    route: '/work/pen-fight',
-  },
-  {
-    slug: 'vaak',
-    eyebrow: 'CLASSROOM AI · SPEECH & NOTES',
-    title: 'VAAK',
-    line: 'Live multilingual classroom captions.',
-    image: '/assets/projects/vaak/vaak-classroom.webp',
-    route: '/work/vaak',
-  },
-];
 
 const POLAROIDS = [
   {
@@ -120,29 +94,82 @@ const HOTSPOT_DETAILS: Record<
 
 export function WorkspaceHub() {
   const navigate = useNavigate();
+  const { lampMode, cycleLampMode: cycleSharedLampMode } = useLamp();
+  const { scrollTo, reducedMotion: contextReduced } = useLenis();
   const stageRef = useRef<HTMLDivElement>(null);
+  const depthFrameRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
+
   const [activeId, setActiveId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
-  const [monitorSlideIdx, setMonitorSlideIdx] = useState(0);
-  const [lampMode, setLampMode] = useState<LampMode>('warm');
   const [rainAudioOn, setRainAudioOn] = useState(false);
   const [cursorNorm, setCursorNorm] = useState({ x: 0.5, y: 0.5, px: 0, py: 0 });
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window === 'undefined'
+      ? false
+      : window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  const [monitorDiscover, setMonitorDiscover] = useState(false);
+  const hasPulsedRef = useRef(false);
 
+  const isReduced = reducedMotion || contextReduced;
   const focusedId = activeId ?? pinnedId;
 
   useEffect(() => {
-    setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncReduced = () => setReducedMotion(mqReduced.matches);
+    syncReduced();
+    mqReduced.addEventListener?.('change', syncReduced);
+    return () => mqReduced.removeEventListener?.('change', syncReduced);
+  }, []);
+
+  useEffect(() => {
+    const el = depthFrameRef.current;
+    if (!el) return;
+    if (isReduced) {
+      gsap.set(el, { x: 0, y: 0, scale: 1 });
+      return;
+    }
+    gsap.to(el, {
+      x: cursorNorm.px * -8,
+      y: cursorNorm.py * -4.5,
+      scale: 1.024,
+      duration: 0.32,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
+  }, [cursorNorm.px, cursorNorm.py, isReduced]);
+
+  useEffect(() => {
+    let observer: IntersectionObserver | null = null;
+    let pulseTimer = 0;
+
+    if (!isReduced && stageRef.current && !hasPulsedRef.current && 'IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting) && !hasPulsedRef.current) {
+            hasPulsedRef.current = true;
+            setMonitorDiscover(true);
+            pulseTimer = window.setTimeout(() => setMonitorDiscover(false), 2800);
+            observer?.disconnect();
+          }
+        },
+        { threshold: 0.35 }
+      );
+      observer.observe(stageRef.current);
+    }
+
     return () => {
+      observer?.disconnect();
+      if (pulseTimer) window.clearTimeout(pulseTimer);
       if (audioRef.current) {
         audioRef.current.ctx.close().catch(() => {});
         audioRef.current = null;
       }
     };
-  }, []);
+  }, [isReduced]);
 
-  // Play subtle physical click impulse only on explicit user lamp click
   const playLampClick = () => {
     try {
       const AudioCtx =
@@ -169,13 +196,13 @@ export function WorkspaceHub() {
         }, 120);
       }
     } catch {
-      // Audio click is strictly optional enhancement
+      // Optional audio feedback
     }
   };
 
   const cycleLampMode = () => {
     playLampClick();
-    setLampMode((prev) => (prev === 'warm' ? 'bright' : prev === 'bright' ? 'night' : 'warm'));
+    cycleSharedLampMode();
   };
 
   const toggleAmbientRain = () => {
@@ -230,7 +257,7 @@ export function WorkspaceHub() {
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reducedMotion || !stageRef.current) return;
+    if (isReduced || !stageRef.current) return;
     const rect = stageRef.current.getBoundingClientRect();
     const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
     const y = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
@@ -251,28 +278,29 @@ export function WorkspaceHub() {
     if (spot.id === 'controller') {
       const penSection = document.getElementById('pen-fight');
       if (penSection) {
-        penSection.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+        scrollTo(penSection, { immediate: isReduced });
         return;
       }
     }
     if (spot.targetHash && spot.targetRoute === '/') {
-      const target = document.querySelector(spot.targetHash);
+      const target = document.querySelector<HTMLElement>(spot.targetHash);
       if (target) {
-        target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+        scrollTo(target, { immediate: isReduced });
         return;
       }
     }
-    navigate(spot.targetRoute);
+    navigate(spot.targetRoute, { viewTransition: true });
   };
 
   const activeSpot = WORKSPACE_HOTSPOTS.find((h) => h.id === focusedId) ?? null;
   const activeDetail = focusedId ? HOTSPOT_DETAILS[focusedId] : null;
-  const currentMonitorSlide = MONITOR_SLIDES[monitorSlideIdx];
 
   return (
     <section
       id="workspace"
-      className={`workspace-section is-lamp-${lampMode}`}
+      className={`workspace-section is-lamp-${lampMode} ${
+        monitorDiscover ? 'has-monitor-cue' : ''
+      }`}
       aria-labelledby="workspace-hub-heading"
     >
       <div className="workspace-panorama">
@@ -283,29 +311,36 @@ export function WorkspaceHub() {
           onMouseLeave={handleMouseLeave}
         >
           <div
+            ref={depthFrameRef}
             className="workspace-depth-frame"
             style={
-              reducedMotion
+              isReduced
                 ? undefined
                 : ({
-                    transform: `translate3d(${cursorNorm.px * -8}px, ${cursorNorm.py * -4.5}px, 0) scale(1.024)`,
                     '--ws-mx': `${(cursorNorm.x * 100).toFixed(1)}%`,
                     '--ws-my': `${(cursorNorm.y * 100).toFixed(1)}%`,
                   } as React.CSSProperties)
             }
           >
-            <img
-              src="/assets/env/workspace-room.webp"
-              alt="Late-night developer workspace with rain-covered window, warm desk lamp, monitor, laptop, books, controller, sketchbook, and pinboard"
-              className="workspace-plate-img"
-              width={1376}
-              height={768}
-              loading="lazy"
-            />
+            <picture>
+              <source
+                media="(max-width: 760px)"
+                srcSet="/assets/env/workspace-room-mobile.webp"
+                type="image/webp"
+              />
+              <img
+                src="/assets/env/workspace-room.webp"
+                alt="Late-night developer workspace with rain-covered window, warm desk lamp, monitor, laptop, books, controller, sketchbook, and pinboard"
+                className="workspace-plate-img"
+                width={1376}
+                height={768}
+                loading="lazy"
+              />
+            </picture>
 
             {/* Animated falling rain masked inside the left rainy city window panes */}
             <RainCanvas
-              active={!reducedMotion}
+              active={!isReduced}
               intense={rainAudioOn}
               className="workspace-rain-layer"
             />
@@ -348,74 +383,15 @@ export function WorkspaceHub() {
               ))}
             </div>
 
-            {/* Real HTML/CSS overlay: Diegetic Live Monitor Screen inside bezel */}
+            {/* Ambient screen light spill onto wall, keyboard, and laptop deck */}
             <div
-              className={`desk-monitor-screen ${focusedId === 'monitor' ? 'is-awake' : ''}`}
-              aria-hidden={focusedId !== 'monitor'}
-            >
-              <div className="desk-monitor-screen__bar">
-                <span className="font-mono-meta">AFTER-HOURS // DISPLAY_01</span>
-                <div className="desk-monitor-screen__dots">
-                  {MONITOR_SLIDES.map((slide, idx) => (
-                    <button
-                      key={slide.slug}
-                      type="button"
-                      tabIndex={focusedId === 'monitor' ? 0 : -1}
-                      className={idx === monitorSlideIdx ? 'is-current' : ''}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setMonitorSlideIdx(idx);
-                      }}
-                      aria-label={`Preview ${slide.title} on desk monitor`}
-                    />
-                  ))}
-                </div>
-              </div>
-              <div className="desk-monitor-screen__body">
-                <img
-                  src={currentMonitorSlide.image}
-                  alt=""
-                  className="desk-monitor-screen__thumb"
-                />
-                <div className="desk-monitor-screen__copy">
-                  <span className="font-mono-meta desk-monitor-screen__eyebrow">
-                    {currentMonitorSlide.eyebrow}
-                  </span>
-                  <strong className="font-display desk-monitor-screen__title">
-                    {currentMonitorSlide.title}
-                  </strong>
-                  <p>{currentMonitorSlide.line}</p>
-                  <button
-                    type="button"
-                    tabIndex={focusedId === 'monitor' ? 0 : -1}
-                    className="desk-monitor-screen__cta font-mono-meta"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      navigate(currentMonitorSlide.route);
-                    }}
-                  >
-                    <span>Open Case Study</span>
-                    <ChevronRight size={11} />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Real HTML/CSS overlay: Diegetic Dev Laptop Screen inside angled bezel */}
+              className={`desk-monitor-spill ${focusedId === 'monitor' ? 'is-hovered' : ''}`}
+              aria-hidden="true"
+            />
             <div
-              className={`desk-laptop-screen ${focusedId === 'laptop' ? 'is-awake' : ''}`}
-              aria-hidden={focusedId !== 'laptop'}
-            >
-              <img
-                src="/assets/projects/gullyverse/gullyverse-colony.webp"
-                alt=""
-                className="desk-laptop-screen__img"
-              />
-              <div className="desk-laptop-screen__caption">
-                <span className="font-mono-meta">LABS // UNITY · PYTHON · MAS</span>
-                <strong>Experiments Lab &rarr;</strong>
-              </div>
-            </div>
+              className={`desk-laptop-spill ${focusedId === 'laptop' ? 'is-hovered' : ''}`}
+              aria-hidden="true"
+            />
 
             {/* Real ink sketch annotations that clarify on open notebook pages */}
             <div
@@ -447,10 +423,10 @@ export function WorkspaceHub() {
                 style={pol.style}
                 aria-label={`Pinboard snapshot: ${pol.label}`}
                 onMouseEnter={() => setActiveId('pinboard')}
-                onClick={() => navigate(pol.route)}
+                onClick={() => navigate(pol.route, { viewTransition: true })}
                 title={`Open ${pol.label}`}
               >
-                <img src={pol.image} alt="" loading="lazy" />
+                <img src={pol.image} alt="" width={180} height={180} loading="lazy" />
               </button>
             ))}
 
@@ -466,7 +442,7 @@ export function WorkspaceHub() {
                       type="button"
                       className="desk-pinboard-note__btn"
                       onMouseEnter={() => setActiveId('pinboard')}
-                      onClick={() => navigate(item.route)}
+                      onClick={() => navigate(item.route, { viewTransition: true })}
                       title={`Jump to ${item.label}`}
                     >
                       <span className="desk-pinboard-note__box" aria-hidden="true">
@@ -479,20 +455,23 @@ export function WorkspaceHub() {
               </ul>
             </div>
 
-            {/* Subtle screen glow rims replacing harsh debug rectangles */}
+            {/* Subtle bezel rim shimmer on hover */}
             <div
-              className={`desk-monitor-shimmer ${focusedId === 'monitor' ? 'is-highlighted' : ''}`}
+              className={`desk-monitor-shimmer ${
+                focusedId === 'monitor' ? 'is-highlighted' : ''
+              }`}
               aria-hidden="true"
             />
             <div
-              className={`desk-laptop-shimmer ${focusedId === 'laptop' ? 'is-highlighted' : ''}`}
+              className={`desk-laptop-shimmer ${
+                focusedId === 'laptop' ? 'is-highlighted' : ''
+              }`}
               aria-hidden="true"
             />
 
-            {/* Accessible interactive hotspot hitboxes — zero debug rectangles on hover */}
+            {/* Accessible interactive hotspot hitboxes for all desk stations (clean atmospheric photo, zero Chrome overlays) */}
             {WORKSPACE_HOTSPOTS.map((spot) => {
               const isActive = focusedId === spot.id;
-              // Leave monitor bottom-center clear of screen switcher buttons when monitor is awake
               return (
                 <button
                   key={spot.id}
@@ -534,14 +513,21 @@ export function WorkspaceHub() {
             <p className="workspace-eyebrow font-mono-meta">THE WORKSPACE</p>
             <h2 id="workspace-hub-heading" className="workspace-title font-display">
               <span className="workspace-title__ivory">PROJECTS</span>{' '}
-              <span className="workspace-title__red">HUB</span>
+              <span className="workspace-title__accent font-serif-accent">hub</span>
             </h2>
             <p className="workspace-desc">
               A look at the things I&apos;ve built — products, games, tools and experiments.
             </p>
 
             <div className="workspace-cta-row">
-              <a href="#breakpoint" className="btn-outline-red">
+              <a
+                href="#breakpoint"
+                className="btn-outline-red"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollTo('#breakpoint', { immediate: isReduced });
+                }}
+              >
                 <span>Explore Projects</span>
                 <ArrowUpRight size={16} aria-hidden="true" />
               </a>
@@ -597,7 +583,14 @@ export function WorkspaceHub() {
             <div className="workspace-inspector" aria-live="polite">
               {activeSpot && activeDetail ? (
                 <div className="workspace-dock-preview">
-                  <img src={activeDetail.preview} alt="" className="workspace-dock-preview__img" />
+                  <img
+                    src={activeDetail.preview}
+                    alt=""
+                    width={76}
+                    height={54}
+                    loading="lazy"
+                    className="workspace-dock-preview__img"
+                  />
                   <div className="workspace-dock-preview__body">
                     <span className="font-mono-meta workspace-dock-preview__eye">
                       {activeDetail.eyebrow}

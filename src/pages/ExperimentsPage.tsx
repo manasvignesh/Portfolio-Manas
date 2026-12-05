@@ -6,7 +6,6 @@ import './Pages.css';
 export function ExperimentsPage() {
   useEffect(() => {
     document.title = 'Experiments Lab — AFTER HOURS | Y. Manas Vignesh Varma';
-    window.scrollTo(0, 0);
   }, []);
 
   return (
