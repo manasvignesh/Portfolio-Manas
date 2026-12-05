@@ -51,14 +51,14 @@ export function HomePage() {
         },
       });
 
-      gsap.from('.workspace-copy', {
+      gsap.from('.workspace-hub-head', {
         opacity: 0,
         y: 26,
         duration: 0.7,
         ease: 'power3.out',
         scrollTrigger: {
           trigger: '#workspace',
-          start: 'top 76%',
+          start: 'top 78%',
           once: true,
         },
       });

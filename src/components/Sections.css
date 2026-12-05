@@ -13,17 +13,6 @@
   background: #0d0f14;
 }
 
-[data-embed='true'] .lab-section,
-[data-embed='true'] .research-section {
-  padding-top: 1.75rem;
-  content-visibility: visible;
-  contain-intrinsic-size: auto;
-}
-
-[data-embed='true'] .subpage-main {
-  padding-top: 0.75rem !important;
-}
-
 .section-header-split {
   display: flex;
   flex-wrap: wrap;

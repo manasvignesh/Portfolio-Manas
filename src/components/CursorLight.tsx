@@ -11,8 +11,7 @@ function canUseCursorLight(): boolean {
 
 /**
  * Global subtle tungsten flashlight halo + 8px ivory reticle mounted once for
- * desktop fine-pointer devices with reduced motion off. Auto-hides over the
- * interactive workspace desk stage so it never competes with studio lighting.
+ * desktop fine-pointer devices with reduced motion off.
  */
 export function CursorLight() {
   const [enabled, setEnabled] = useState<boolean>(canUseCursorLight);
@@ -88,13 +87,11 @@ export function CursorLight() {
       }
 
       const el = e.target as HTMLElement | null;
-      const insideWorkspaceDesk = Boolean(el?.closest('.workspace-stage'));
       const overInteractive = Boolean(
-        !insideWorkspaceDesk && el?.closest('a, button, [role="tab"], [role="button"], summary')
+        el?.closest('a, button, [role="tab"], [role="button"], summary')
       );
 
       layer.classList.add('is-visible');
-      layer.classList.toggle('is-suppressed', insideWorkspaceDesk);
       layer.classList.toggle('is-hovering', overInteractive);
 
       if (!rafId) {
