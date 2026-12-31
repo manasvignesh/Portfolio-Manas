@@ -1,0 +1,33 @@
+.reaching-hand {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  transition: opacity .14s ease;
+}
+.reaching-hand.visible { opacity: 1; }
+.reaching-hand img {
+  display: block;
+  width: 56px;
+  height: auto;
+  transform-origin: 20% 20%;
+  mask-image: linear-gradient(145deg, black 48%, transparent 88%);
+}
+.reaching-hand.gripping img {
+  mask-image: linear-gradient(145deg, black 56%, transparent 94%);
+}
+@media (any-pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .has-flight #work .project-photo { transition: rotate .25s ease, translate .25s ease, box-shadow .25s ease; }
+  .has-flight #work .project-photo.hand-grip {
+    rotate: -1.2deg;
+    translate: 0 -4px;
+    box-shadow: 2px 16px 20px #27221b24, 0 1px 3px #27221b1c;
+  }
+  .has-flight #work .project-photo.hand-grip::after { transform: scale(1.65); }
+}
+@media (prefers-reduced-motion:reduce), (forced-colors:active), (any-pointer:none) {
+  .reaching-hand { display: none; }
+}

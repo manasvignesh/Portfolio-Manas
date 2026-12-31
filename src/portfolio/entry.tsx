@@ -1,3 +1,4 @@
+import { installHand } from './hand';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { FlightExperience } from './FlightExperience';
@@ -12,6 +13,7 @@ if (projects && flight) {
     createRoot(flight).render(<FlightExperience />);
   });
   document.dispatchEvent(new Event('portfolio:ready'));
+  installHand();
 
   // These targets are mounted by React after the browser first reads the hash.
   if (/^#project[1-9]\d*$/.test(location.hash)) {
