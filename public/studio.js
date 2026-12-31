@@ -1,47 +1,64 @@
-(()=>{
+document.addEventListener('portfolio:ready',()=>{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 const dialog=document.createElement('dialog')
 dialog.innerHTML='<section><small></small><button aria-label="Close preview">Close &times;</button></section><figure></figure><section><button aria-label="Previous image">&larr;</button><output></output><button aria-label="Next image">&rarr;</button></section>'
 document.body.append(dialog)
 const [close,prev,next]=dialog.querySelectorAll('button')
-const projects=[
- [['screen-1.webp','Launch'],['screen-2.webp','Discover stories'],['screen-3.webp','Browse the feed']],
- [['vaak-classroom.webp','Follow live captions'],['vaak-notes.webp','Review class notes']],
- [['after-desktop-method.webp','Research method'],['after-desktop-case.webp','Case study'],['after-desktop-install.webp','Installation']],
- [['arena.mp4','Gameplay preview']]]
-let list,idx
+let list,idx,returnFocus
 function show(n){
  idx=(n+list.length)%list.length
- const [src,label]=list[idx],movie=src.endsWith('mp4')
+ const [src,label]=list[idx]
+ const movie=src.endsWith('.mp4')
  const el=document.createElement(movie?'video':'img')
+ if(movie){
+   el.controls=true
+   el.playsInline=true
+   el.muted=true
+   el.autoplay=!matchMedia('(prefers-reduced-motion: reduce)').matches
+   el.setAttribute('aria-label',label)
+   el.poster=returnFocus.parentElement.querySelector('img').src
+ }else el.alt=label
  el.src=src
- if(movie){el.controls=true;el.playsInline=true;el.muted=true;el.loop=true;el.autoplay=true}
- else el.alt=label
  dialog.querySelector('figure').replaceChildren(el)
- dialog.querySelector('output').textContent=(movie?'':(idx+1)+' / '+list.length+'  ')+label
- prev.hidden=next.hidden=movie
- if(!reduce)gsap.from(el,{opacity:0,y:10,duration:.28})
+ dialog.querySelector('output').textContent=(list.length===1?'':(idx+1)+' / '+list.length+'  ')+label
+ prev.hidden=next.hidden=list.length===1
+ if(!reduce && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+ gsap.from(el,{opacity:0,duration:.18})
+ }
 }
 close.onclick=()=>dialog.close()
-dialog.onclose=()=>dialog.querySelector('figure').replaceChildren()
+dialog.onclose=()=>{
+ dialog.querySelector('video')?.pause()
+ dialog.querySelector('figure').replaceChildren()
+ returnFocus?.focus({preventScroll:true})
+ returnFocus=null
+ ScrollTrigger.update()
+}
 prev.onclick=()=>show(idx-1)
 next.onclick=()=>show(idx+1)
 dialog.onkeydown=e=>{if(list.length>1&&e.key==='ArrowLeft')prev.click();if(list.length>1&&e.key==='ArrowRight')next.click()}
-dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+dialog.onclick=e=>{
+ if(e.target!==dialog)return
+ const {left,right,top,bottom}=dialog.getBoundingClientRect()
+ if(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom)dialog.close()
+}
 let start
 dialog.ontouchstart=e=>start=e.touches[0].clientX
 dialog.ontouchend=e=>{let delta=e.changedTouches[0].clientX-start;if(Math.abs(delta)>50&&list.length>1)show(idx-Math.sign(delta))}
-document.querySelectorAll('.visual').forEach((v,i)=>{
- const button=document.createElement('button')
- button.className='preview'
- button.textContent=['Explore the app','Captions to notes','Explore the workflow','Watch gameplay'][i]+'  \u2197'
- v.append(button)
+document.querySelectorAll('#work .visual').forEach(v=>{
+ const button=v.querySelector('.preview')
+ const images=[...v.querySelectorAll('.project-photo img')]
+ const gallery=images.map(img=>[img.getAttribute('src'),img.alt])
+ for(const [file,label] of JSON.parse(v.dataset.extra))gallery.push(['/'+file,label])
  v.onclick=e=>{
- list=projects[i]
+ if(dialog.open)return
+ list=v.dataset.movie?[['/'+v.dataset.movie,'Gameplay']]:gallery
+ returnFocus=button
  const name=v.parentElement.querySelector('h3').textContent
  dialog.setAttribute('aria-label',name+' preview')
  dialog.querySelector('small').textContent=name
+ show(Math.max(0,images.indexOf(e.target)))
  dialog.showModal()
- show(Math.max(0,[...v.querySelectorAll('img')].indexOf(e.target)))
  }
 })
 const foot=document.querySelector('footer'),copy=document.createElement('button')
@@ -56,11 +73,4 @@ if(!reduce)foot.onpointermove=e=>{foot.style.setProperty('--mx',e.clientX+'px');
 function progress(){document.querySelector('header').style.setProperty('--progress',100*scrollY/(document.documentElement.scrollHeight-innerHeight)+'%')}
 addEventListener('scroll',progress,{passive:true});progress()
 ScrollTrigger.refresh()
-})()
-
-document.querySelectorAll("nav a").forEach(a=>a.addEventListener("click",()=>{
- const dest=document.querySelector(a.hash)
- const align=()=>{if(location.hash===a.hash && Math.abs(dest.getBoundingClientRect().top)<155)dest.scrollIntoView({behavior:"instant"})}
- document.addEventListener("scrollend",align,{once:true})
-}))
-
+},{once:true})
