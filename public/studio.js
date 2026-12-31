@@ -23,11 +23,12 @@ function show(n){
  dialog.querySelector('output').textContent=(list.length===1?'':(idx+1)+' / '+list.length+'  ')+label
  prev.hidden=next.hidden=list.length===1
  if(!reduce && !matchMedia('(prefers-reduced-motion: reduce)').matches){
- gsap.from(el,{opacity:0,duration:.18})
+ gsap.fromTo(el,{clipPath:'polygon(0 0, 0 0, 0 100%, 0 100%)',rotationY:-22,transformPerspective:950,transformOrigin:'left center'}, {clipPath:'polygon(0 0, 100% 0, 100% 100%, 0 100%)',rotationY:0,duration:.55,ease:'power2.out',clearProps:'clipPath,transform,transformOrigin'})
  }
 }
 close.onclick=()=>dialog.close()
 dialog.onclose=()=>{
+ document.dispatchEvent(new Event('portfolio:close'))
  dialog.querySelector('video')?.pause()
  dialog.querySelector('figure').replaceChildren()
  returnFocus?.focus({preventScroll:true})
@@ -59,6 +60,7 @@ document.querySelectorAll('#work .visual').forEach(v=>{
  dialog.querySelector('small').textContent=name
  show(Math.max(0,images.indexOf(e.target)))
  dialog.showModal()
+ document.dispatchEvent(new Event('portfolio:preview'))
  }
 })
 const foot=document.querySelector('footer'),copy=document.createElement('button')

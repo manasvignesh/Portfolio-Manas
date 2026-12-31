@@ -377,30 +377,49 @@ body:not(.has-flight) #work .project-scene, body:not(.has-flight) #about { gap: 
   grid-template-columns: 1fr 1.1fr;
 }
 #about h2 { margin-top: 0; }
-.paper-join {
+html.lenis.lenis-smooth { scroll-behavior: auto !important; }
+html.lenis-stopped { overflow: clip; }
+.page-turn { display: none; }
+.has-flight .page-turn {
+  display: block;
   position: absolute;
-  inset: 0 0 auto;
-  height: clamp(26px, 4svh, 46px);
-  overflow: hidden;
+  z-index: 2;
   pointer-events: none;
-  filter: drop-shadow(0 3px 3px #35210e24);
-}
-.paper-join div { position: absolute; inset: 0; background: #f3eee6; }
-.paper-join i {
-  position: absolute;
   top: 0;
   left: 0;
-  width: 50%;
-  height: 2px;
-  background: repeating-linear-gradient(90deg, #f55821 0 10px, transparent 10px 17px);
+  width: min(69vw, 98svh);
+  aspect-ratio: 1;
+  transform-origin: top left;
+  filter: drop-shadow(6px 12px 14px #38261730) drop-shadow(0 2px 2px #30201024);
 }
-.paper-join i:last-child { left: 50%; }
-body:not(.has-flight) .paper-join i { display: none; }
+.page-back {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0,100% 0,0 100%);
+  background:
+    linear-gradient(135deg, #e0dcd4, transparent 24%, #fff6 39%, #0001 46%, #fff 49.9%),
+    repeating-linear-gradient(0deg,transparent 0 25px,#97775a1c 25px 26px),
+    #faf7ef;
+}
+.page-back span {
+  position: absolute;
+  left: 10%;
+  top: 10%;
+  font: 18svh/1 title;
+  color: #f25320;
+  rotate: -12deg;
+}
+#projects > article:nth-of-type(even) .page-turn { left: auto; right: 0; transform-origin: top right; }
+#projects > article:nth-of-type(even) .page-back { transform: scaleX(-1); }
+#projects > article:nth-of-type(even) .page-back span { transform: scaleX(-1); }
+#work article:has(:focus-visible) .visual,
+#work article:has(:focus-visible) .project-copy { position: relative; z-index: 3; }
 @media (max-width:760px) {
   #about { padding: 13svh 8% 7svh; gap: 32px; }
   #about .print { width: min(90%, 33svh); }
   #work #project6 h3 { font-size: 12vw; }
-  .has-flight .paper-join { top: 12svh; }
+  .has-flight .page-turn { width: 96vw; }
+  .page-back span { font-size: 19vw; }
 }
 @media (max-width:760px) {
   .has-flight .paper > * { top: 66%; }

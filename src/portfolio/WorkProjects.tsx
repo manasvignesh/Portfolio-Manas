@@ -89,16 +89,12 @@ const projects: Project[] = [
   },
 ];
 
-// Different cuts for each join, stable when scrolling backwards.
-function PaperJoin({ number }: { number: number }) {
-  const cut = Array.from({ length: 181 }, (_, i) => {
-    const noise = Math.sin((i + number) * 72.13) * 43758.54;
-    return (i / 1.8) + '% ' + (55 + 14 * Math.sin(i * .32 + number) + 30 * (noise - Math.floor(noise))) + '%';
-  });
+function PageTurn({ number }: { number: number }) {
   return (
-    <div className="paper-join" aria-hidden="true">
-      <div style={{ clipPath: 'polygon(0 0,100% 0,' + cut.reverse().join(',') + ')' }} />
-      <i /><i />
+    <div className="page-turn" aria-hidden="true">
+      <div className="page-back">
+        <span>0{number}</span>
+      </div>
     </div>
   );
 }
@@ -107,7 +103,7 @@ function ProjectScene({ project, number }: { project: Project; number: number })
   return (
     <article id={number === 1 ? 'breakpoint' : 'project' + number} className="project-scene">
 
-      {number > 1 && <PaperJoin number={number} />}
+      {number > 1 && <PageTurn number={number} />}
       <div className="visual" data-movie={project.movie} data-extra={JSON.stringify(project.extra ?? [])}>
         <div className={project.phones ? 'project-photo phones' : 'project-photo'}>
           {project.pictures.map(({ file, alt, width, height }) => (

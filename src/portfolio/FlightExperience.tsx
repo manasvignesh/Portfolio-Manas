@@ -1,3 +1,4 @@
+import Lenis from 'lenis';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -85,6 +86,24 @@ export function FlightExperience() {
       ScrollTrigger.refresh();
       return;
     }
+
+    const scroll = new Lenis({
+      autoRaf: true,
+      anchors: { lerp: .085 },
+      wheelMultiplier: .42,
+      lerp: .075,
+      syncTouch: true,
+      touchMultiplier: .72,
+      touchInertiaExponent: 1.28,
+      prevent: node => node.closest?.('dialog, #fly') != null,
+      virtualScroll: ({ event }) => !document.querySelector('dialog[open]') &&
+        !('touches' in event && event.touches.length > 1),
+    });
+    scroll.on('scroll', ScrollTrigger.update);
+    const pause = () => scroll.stop();
+    const resume = () => scroll.start();
+    document.addEventListener('portfolio:preview', pause);
+    document.addEventListener('portfolio:close', resume);
 
     const stage = find('.stage');
     const skills = find('#skills');
@@ -178,25 +197,24 @@ export function FlightExperience() {
       const scenes = [...work.querySelectorAll<HTMLElement>('.project-scene')];
       scenes.slice(1).forEach((scene, i) => {
         const direction = i % 2 ? -1 : 1;
-        const join = scene.querySelector('.paper-join')!;
-        // Both neighbours share a timeline. The seam splits as the next print opens.
+        const corner = scene.querySelector('.page-turn')!;
         const turn = gsap.timeline({
           scrollTrigger: { trigger: scene, start: 'top bottom', end: 'top top', scrub: true },
         });
         turn.to(scenes[i].querySelector('.project-photo'), {
-          rotation: direction * 5, yPercent: -9, ease: 'power1.in', duration: .56,
+          rotation: direction * 4, yPercent: 6, scale: .94, ease: 'power1.in', duration: .58,
         }, 0)
-          .to(join.querySelectorAll('i'), {
-            xPercent: (side: number) => side ? 101 : -101, ease: 'power2.inOut', duration: .43,
-          }, .13)
+          .fromTo(corner, { scale: 1 }, {
+            scale: 0, ease: 'power2.inOut', duration: .88,
+          }, .1)
           .from(scene.querySelector('.visual'), {
-            rotateX: -38, rotation: -direction * 6, scale: .88, transformOrigin: '50% 0%',
-            ease: 'power2.out', duration: .61,
-          }, .27)
+            rotateX: -25, rotation: -direction * 4, yPercent: 10, transformOrigin: '50% 0%',
+            ease: 'power2.out', duration: .57,
+          }, .32)
           .from(scene.querySelectorAll('.project-copy > *'), {
-            y: 32, opacity: 0, duration: .29, stagger: .045, ease: 'power1.out',
-          }, .34);
-        turn.to(join, { opacity: 0, duration: .28 }, .72);
+            y: 28, opacity: 0, duration: .32, stagger: .05, ease: 'power1.out',
+          }, .38);
+        turn.set(corner, { visibility: 'hidden' }, 1);
       });
       gsap.from('#about .print img', {
         opacity: 0, ease: 'power1.inOut',
@@ -225,6 +243,9 @@ export function FlightExperience() {
       first.inert = false;
       title.removeAttribute('style');
       sheets.forEach(sheet => sheet.removeAttribute('style'));
+      document.removeEventListener('portfolio:preview', pause);
+      document.removeEventListener('portfolio:close', resume);
+      scroll.destroy();
       resize.disconnect();
       fly.removeEventListener('flightpose', onLean);
       context.revert();
