@@ -1,0 +1,43 @@
+#fly{background:none;clip-path:none;pointer-events:none}
+.sprite{position:absolute;inset:0;background:url(manas.png) 0 0/400% 200%;filter:url(#matte);pointer-events:auto;cursor:grab;clip-path:polygon(33% 0,69% 0,72% 20%,100% 22%,100% 42%,76% 43%,84% 100%,15% 100%,15% 43%,0 42%,0 21%,32% 20%)}
+.sprite:active{cursor:grabbing}
+#fly{touch-action:none}
+.sprite{touch-action:none}
+#about>img{mask-image:none;aspect-ratio:4/5;object-fit:cover;object-position:28% 50%;width:min(100%,48svh);margin:auto;box-shadow:0 20px 50px #0006}
+.visual{position:relative;cursor:zoom-in;flex-wrap:wrap}
+.preview,.copyEmail,dialog button{font:12px mono;color:#c5ffea;border:1px solid #afffd780;background:#07181dd9;padding:12px 18px;border-radius:30px}
+.preview{margin:26px auto 0;position:relative;z-index:1}
+.visual:after{content:'';width:100%;order:1}
+.visual .preview{order:2}
+.preview:hover,.copyEmail:hover,dialog button:hover{background:#afffde;color:#091e20}
+dialog{width:min(1040px,96vw);max-height:96svh;background:#071218;color:white;border:1px solid #afffd738;border-radius:22px;padding:20px}
+dialog::backdrop{background:#010913df;backdrop-filter:blur(16px)}
+dialog section{display:flex;align-items:center;justify-content:space-between;gap:12px}
+dialog img,dialog video{display:block;margin:18px auto;max-width:100%;max-height:66svh;object-fit:contain;border-radius:10px}
+dialog output{font:14px sans;text-align:center}
+body:has(dialog[open]){overflow:hidden}
+.copyEmail{display:block;margin:24px auto}
+#contact{position:relative;isolation:isolate;overflow:hidden}
+#contact:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at var(--mx,50%) var(--my,60%),#67ffd82a,transparent 40%)}
+header:after{content:'';position:absolute;bottom:0;left:0;height:2px;width:var(--progress,0%);background:#77d9c1}
+@media(max-width:760px){dialog{padding:12px}dialog button{padding:10px}dialog output{font-size:12px}.phones img{max-height:32svh}.visual{row-gap:0}}
+
+
+header:after{top:0;bottom:auto}
+.skilltop{top:max(11%,82px)}
+#skills{scroll-margin-top:0}
+dialog figure{margin:0}
+.visual img{height:auto}
+@media(max-width:760px){.skilltop{top:max(9%,62px)}}
+
+
+.phones img{width:29%;min-width:0}.phones img:nth-child(2){width:33%}
+.visual:not(.phones) img{width:100%;object-fit:contain}
+
+
+body.inskills header{background:linear-gradient(white 65%,transparent)}
+
+
+#fly{aspect-ratio:2/3;pointer-events:auto;touch-action:pan-y}
+#fly img{width:100%;height:100%;max-width:none;pointer-events:none;filter:none}
+

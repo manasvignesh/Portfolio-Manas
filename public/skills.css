@@ -1,0 +1,69 @@
+#skills{height:310svh}
+.gallery{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(ellipse,#d6f4ed,#f7f8f4 70%);color:#081a20}
+#grid{position:absolute;width:100%;height:100%;stroke:#32625f26;fill:none}
+.skilltop,.readout{display:flex;align-items:center;justify-content:space-between;position:absolute;left:6%;right:6%;z-index:2}
+.skilltop{top:10%}
+.skilltop h2{font:normal clamp(42px,5.6vw,100px)/1 ser;margin:0}
+.skilltop em,.readout small{color:#ad390f}
+.skilltop span,.readout small{font:11px mono;text-transform:uppercase;letter-spacing:1px}
+.field{position:absolute;inset:19% 0 25%;perspective:90vw;touch-action:pan-y}
+#fly{position:absolute;inset:-12% 0 -5%;pointer-events:none;display:grid;place-items:center;z-index:1}
+#fly img{position:absolute;height:100%;max-width:44vw;object-fit:contain;filter:drop-shadow(0 24px 20px #214a4730)}
+.tile{width:min(20vw,32svh);height:min(11.5vw,17svh);position:absolute;left:50%;top:50%;overflow:hidden;color:var(--ink);background:var(--bg);border-radius:6px;box-shadow:0 14px 26px #16303925;display:grid;place-items:center;font:bold min(2vw,3.6svh) sans;letter-spacing:-.04em;transition:box-shadow .25s}
+.tile svg{position:absolute;width:100%;height:100%;inset:0;opacity:.35}
+.tile span{position:relative}
+.tile:hover,.tile[aria-pressed=true]{outline:2px solid #ea571d;outline-offset:5px;box-shadow:0 14px 30px #86301144;color:var(--ink)}
+.readout{bottom:0;height:24%;justify-content:center;gap:4vw;text-align:center;background:linear-gradient(transparent,#f8faf6 20%)}
+.readout>div{width:min(480px,68vw)}
+.readout h3{font:normal clamp(32px,5.6svh,62px)/1 ser;margin:5px}
+.readout p,.readout a{font-size:14px;color:inherit;line-height:1.4;margin:6px 0}
+.readout a{color:#913511;text-decoration:underline;text-underline-offset:3px}
+.readout button{border:1px solid #173c3b66;border-radius:50%;width:48px;height:48px;font:24px sans}
+.readout button:hover{background:#092425;color:white}
+body.inskills header{color:#081a20;background:linear-gradient(#f7f8f4,transparent)}
+.inskills .mark em,.inskills nav a:hover{color:#b94316}
+.inskills #sound{color:white}
+@media(max-width:760px){
+nav{gap:2.6vw;font-size:11px}
+.field{inset:21% 0 30%;perspective:155vw}
+.tile{width:28vw;height:18vw;font-size:3.6vw}
+#fly img{max-width:53vw}
+.skilltop span{font-size:9px}
+.readout{height:29%;left:0;right:0;gap:2vw}
+.readout button{width:36px;height:36px}
+.readout p,.readout a{font-size:13px}
+}
+@media(max-height:580px){.readout{height:33%}.readout h3{display:inline;font-size:22px}.readout p{font-size:12px}.field{bottom:36%}.skilltop h2{font-size:32px}}
+@media(prefers-reduced-motion:reduce){#skills{height:100svh}}
+
+.readout{left:0;right:0}
+.inskills #sound{background:#10252b}
+#fly{pointer-events:none}
+@media(max-width:760px){#fly img{max-width:48vw}}
+
+
+.field{isolation:isolate}
+.skilltop button{border:1px solid #173c3b55;border-radius:40px;padding:10px 16px;font:12px mono}
+.skilltop button:hover{background:#10252b;color:white}
+.tile{width:min(17vw,29svh);height:min(10vw,16svh);will-change:transform}
+#fly img{height:93%}
+@media(max-width:760px){.tile{width:30vw;height:18vw;font-size:3.8vw}.skilltop button{font-size:10px;padding:9px 12px}}
+
+
+.gallery{background:white}
+#grid{stroke:#10212b12}
+.field{inset:0;perspective:110vw}
+#fly{inset:49% auto auto 50%;translate:-50% -50%;height:min(72svh,66vw);aspect-ratio:3/4;z-index:100;pointer-events:auto;cursor:grab;touch-action:none;user-select:none;background:none no-repeat;background-size:400% 200%;clip-path:polygon(35% 0,66% 0,100% 7%,100% 36%,73% 39%,83% 66%,65% 100%,27% 100%,16% 60%,27% 36%,0 34%,0 0)}
+#fly:active{cursor:grabbing}
+#fly:focus-visible{filter:drop-shadow(0 0 7px #fa6c22)}
+.skilltop,.readout{z-index:5;pointer-events:none}
+.skilltop button,.readout button,.readout a{pointer-events:auto;background:white}
+.skilltop:after{content:"\2194   Drag me";position:absolute;left:50%;transform:translateX(-50%);font:12px mono;white-space:nowrap;background:#ffffffca;padding:5px}
+.skilltop h2{font-size:42px}
+.readout{height:17%;background:linear-gradient(transparent,#fff 32%)}
+.readout h3{font-size:30px;display:inline;margin-left:12px}
+.readout p,.readout a{font-size:13px}
+.tile{border-radius:2px;box-shadow:none}
+@media(max-width:760px){#fly{height:min(60svh,92vw)}.skilltop h2{font-size:31px}.skilltop:after{font-size:10px;left:45%}.readout{height:20%}.readout h3{font-size:24px}.tile{width:31vw;height:22vw}.field{perspective:170vw}}
+
+
