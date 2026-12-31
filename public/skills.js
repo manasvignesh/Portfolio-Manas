@@ -1,13 +1,14 @@
-(()=>{
+document.addEventListener('portfolio:ready',()=>{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 const data=[
 ['React','#102636','#73edff','Built the article feed and discovery interface.',1],
 ['TypeScript','#2157d4','#fff','Used typed speech events to update live captions.',2],
 ['Python','#ffe485','#162c54','Wrote research scripts using only the standard library.',3],
-['Matter.js','#f24e29','#161320','Simulated pen collisions and momentum on a desk.',4],
+['Three.js','#f24e29','#161320','Rendered the court and shuttle in 3D.',4],
 ['Firebase','#321633','#ffb52d','Connected sign-in and data sync for readers.',1],
 ['Speech APIs','#643ada','#fafafa','Turned spoken lectures into accessible captions.',2],
-['Node.js','#c8f695','#13301f','Kept both players in sync during online matches.',4],
-['Capacitor','#94eaff','#10204b','Packaged the browser game for Android.',4]]
+['MediaPipe','#c8f695','#13301f','Tracked upper-body movement with a webcam.',4],
+['Godot','#94eaff','#10204b','Simulated contraptions built from everyday parts.',5]]
 const q=s=>document.querySelector(s),root=q('#skills'),field=q('.field')
 let grid=''
 for(let i=-7;i<=7;i++){
@@ -38,7 +39,7 @@ function choose(i){
  q('.readout p').textContent=detail
  const link=q('.readout a')
  link.href='#project'+n
- link.textContent=q('#project'+n+' h3').textContent+' \u2197'
+ link.textContent=q(n===1?'#breakpoint h3':'#project'+n+' h3').textContent+' \u2197'
  if(!reduce)gsap.fromTo('.readout>div',{y:8,opacity:.35},{y:0,opacity:1,duration:.28,overwrite:true})
 }
 const fly=q('#fly'),gridEl=q('#grid')
@@ -48,7 +49,7 @@ fly.tabIndex=0
 let drag=null,tilt=0
 fly.onpointerdown=e=>{fly.setPointerCapture(e.pointerId);drag=e.clientX}
 fly.onpointermove=e=>{if(drag!==null)tilt=Math.max(-15,Math.min(15,(e.clientX-drag)*.14))}
-fly.onpointerup=e=>{if(Math.abs(e.clientX-drag)<4)tilt=10;drag=null}
+fly.onpointerup=e=>{if(drag!==null&&Math.abs(e.clientX-drag)<4)tilt=10;drag=null}
 fly.onpointercancel=()=>{drag=null}
 fly.onkeydown=e=>{
  if(['ArrowLeft','ArrowRight','Enter',' '].includes(e.key)){
@@ -61,11 +62,12 @@ const lines=Array.from({length:7},()=>{
 let phase=0,target=0,paused=reduce,active=false,hold=0,hover=0
 const toggle=document.createElement('button')
 q('.skilltop span').replaceWith(toggle)
-function label(){toggle.textContent=paused?'Play motion':'Pause motion'}
+function label(){toggle.textContent=paused?'Resume skill motion':'Pause skill motion'}
 label()
 toggle.onclick=()=>{paused=!paused;target=phase;label()}
 function render(){
  const w=field.clientWidth,h=field.clientHeight,mob=w<=760
+ if(!w||!h)return
  tiles.forEach((el,i)=>{
  const t=((i-phase+4.5)%8+8)%8/8
  const theta=i*Math.PI+1.04+(0.5-t)*Math.PI*2
@@ -84,8 +86,11 @@ function render(){
  const y=(((i-phase*.8)%7+7)%7)*142-100
  el.setAttribute('d','M0 '+y+' Q600 '+(y+(400-y)*.21)+' 1200 '+y)
  })
- fly.style.marginLeft=tilt*1.7+"px"
- fly.style.transform='translateY('+Math.sin(phase*1.6)*2+'%) rotate('+(tilt+Math.sin(phase*1.2)*5)+'deg)'
+ if(Math.abs(tilt-lastLean)>.05){
+ const lean=Math.abs(tilt)<.1?0:tilt
+ fly.dispatchEvent(new CustomEvent('flightpose',{detail:lean}))
+ lastLean=lean
+ }
 }
 function focusSkill(i){
  choose(i)
@@ -105,6 +110,7 @@ function step(delta){
 q('.readout button').onclick=()=>step(-1)
 q('.readout button:last-child').onclick=()=>step(1)
 root.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}}
+let lastLean=0
 render();choose(0)
 window.addEventListener('resize',render)
 ScrollTrigger.create({trigger:root,start:'top 6%',end:'bottom 10%',toggleClass:{targets:document.body,className:'inskills'}})
@@ -127,7 +133,4 @@ gsap.ticker.add((time,ms)=>{
  }
  render()
 })
-})()
-
-
-
+},{once:true})

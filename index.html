@@ -4,54 +4,29 @@
 <title>Manas Vignesh Varma — Developer & Product Builder</title>
 <meta name="description" content="Selected apps, games and developer tools by Manas Vignesh Varma in Hyderabad.">
 <link rel="stylesheet" href="/style.css">
-<script defer src="/gsap.min.js"></script><script defer src="/ScrollTrigger.min.js"></script><script defer src="/motion.js"></script>
-<link rel="stylesheet" href="/skills.css"><script defer src="/skills.js"></script><link rel="stylesheet" href="/studio.css"><script defer src="/studio.js"></script><link rel="stylesheet" href="/flight.css"></head><body id="top">
+<script defer src="/gsap.min.js"></script><script defer src="/ScrollTrigger.min.js"></script>
+<link rel="stylesheet" href="/skills.css"><script defer src="/skills.js"></script><link rel="stylesheet" href="/studio.css"><script defer src="/studio.js"></script><link rel="stylesheet" href="/flight.css"><script type="module" src="/src/portfolio/entry.tsx"></script></head><body id="top">
 <header><a href="#top" class="mark" aria-label="Home">M<em>V</em></a>
 <nav><a href="#work">Work</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#contact">Contact &nearr;</a></nav>
 <button id="sound" aria-label="Toggle floating animation"><i></i><i></i><i></i><i></i><i></i><span>Float</span></button></header>
 <main><section class="intro"><div class="stage">
-<svg id="vault" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true"></svg>
-<div class="sky">
+
+<svg id="vault" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true"></svg><div class="sky">
 <h1 aria-label="Manas Vignesh"><svg viewBox="0 0 1200 300" aria-hidden="true"><text x="20" y="259" textLength="495" lengthAdjust="spacingAndGlyphs">MANAS</text><text x="601" y="259" textLength="580" lengthAdjust="spacingAndGlyphs">VIGNESH</text></svg></h1>
 <div class="loop"><div class="satellite"></div></div>
-<div class="pilot"><img src="/falling.png" alt="Manas in free fall" draggable="false"></div>
-<div class="indexArt"></div>
+<div class="pilot"></div>
 </div>
 <div class="identity"><span>Software developer</span><span>Hyderabad, India &nbsp; <time></time></span></div>
 <a class="descend" href="#work"><span>&darr;</span> Explore work</a>
 </div></section>
-<section id="work"><div class="chapter"><h2>Selected <em>work</em></h2></div><article id="project1"><div class="visual phones"><img src="/screen-1.webp" style="aspect-ratio:738/1600" alt="Breakpoint app"><img src="/screen-2.webp" style="aspect-ratio:738/1600" alt="Breakpoint reading interface"><img src="/screen-3.webp" style="aspect-ratio:738/1600" alt="Breakpoint content feed"></div>
-<div><small>01 / Android &middot; Firebase</small><h3>Breakpoint</h3>
-<p>How much tech news fits between classes? Breakpoint gives engineering students a 20-second brief, then lets them dig into the full story.</p>
-<p>I worked on discovery, reels and publishing, integrated Firebase and managed the Android release.</p>
-<a href="https://play.google.com/store/apps/details?id=com.ciedaily.app">Google Play &nearr;</a> <a href="https://github.com/manasvignesh/breakpoint-rep">Website source &nearr;</a></div></article>
-<article id="project2"><div class="visual"><img src="/vaak-classroom.webp" style="aspect-ratio:390/844" alt="VAAK classroom captions"></div>
-<div><small>02 / Accessibility &middot; Speech AI</small><h3>VAAK</h3>
-<p>Lectures in India can switch languages mid-sentence. VAAK follows Telugu-English and Hindi-English discussions with live captions.</p>
-<p>When the system is unsure about a word, it flags it so students know what to check in their notes.</p>
-<a href="https://github.com/manasvignesh/VAAK">Explore the code &nearr;</a></div></article>
-<article id="project3"><div class="visual"><img src="/after-desktop-method.webp" style="aspect-ratio:1040/912" alt="BeenHere research workflow"></div>
-<div><small>03 / Developer tools &middot; Python</small><h3>BeenHere</h3>
-<p>Before writing code, I want to know who has already tried the idea. BeenHere turns that question into a research step for coding agents.</p>
-<p>It looks for existing projects and compares approaches to help developers decide what to reuse and what to build.</p>
-<a href="https://github.com/manasvignesh/BeenHere">Get the skill &nearr;</a></div></article>
-<article id="project4"><div class="visual"><img src="/classroom-match.webp" style="aspect-ratio:1440/960" alt="Pen Fight classroom arena"></div>
-<div><small>04 / Browser game &middot; Physics</small><h3>Pen Fight</h3>
-<p>Remember flicking pens off the desk at school? Aura Wars brings that classroom rivalry to the browser.</p>
-<p>Pick a pen, line up a shot and judge how much force will send your rival over the edge while keeping you on the desk.</p>
-<a href="https://pen-fight-aura-wars.manasvig43.workers.dev">Play the game &nearr;</a> <a href="https://github.com/manasvignesh/Pen-Fight-Aura-Wars">Source &nearr;</a></div></article>
-</section>
+<section id="work" aria-labelledby="work-title"><div class="chapter"></div><div id="projects"></div></section>
 <section id="skills" aria-label="Skills">
 <div class="gallery"><svg id="grid" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true"></svg>
 <div class="skilltop"><h2>Skills<em>.</em></h2><span>Scroll or select a skill</span></div>
-<div class="field"><div id="fly"><img src="/falling.png" draggable="false" alt="Manas floating in an orange hoodie"></div></div>
+<div class="field"><div id="fly" hidden></div></div>
 <div class="readout"><button aria-label="Previous skill">&larr;</button>
 <div aria-live="polite"><small></small><h3></h3><p></p><a></a></div>
-<button aria-label="Next skill">&rarr;</button></div></div></section><section id="about"><img src="/manas.jpg" alt="Manas Vignesh Varma"><div><h2>About <em>me</em></h2><div><p>I'm Manas Vignesh Varma, a computer science student specializing in data science at MLR Institute of Technology in Hyderabad.</p><p>Campus is where I find many of my ideas. I’m interested in the small things people do to get through a lecture, catch up between classes or squeeze in a game with friends.</p><a href="/Y_Manas_Vignesh_Varma_Resume.pdf">Read my r&eacute;sum&eacute; &nearr;</a></div></div></section>
-</main><footer id="contact"><small>Contact</small><h2>Let's <em>talk.</em></h2>
+<button aria-label="Next skill">&rarr;</button></div></div></section><section id="about"><figure class="print"><img src="/about-manas.png" width="889" height="1033" alt="Manas Vignesh Varma outdoors on campus" loading="lazy"><figcaption>Manas Vignesh <span>Hyderabad, IN</span></figcaption></figure><div><h2>About <em>me</em></h2><div><p>I'm Manas Vignesh Varma, a computer science student specializing in data science at MLR Institute of Technology in Hyderabad.</p><p>Campus is where I find many of my ideas. I’m interested in the small things people do to get through a lecture, catch up between classes or squeeze in a game with friends.</p><a href="/Y_Manas_Vignesh_Varma_Resume.pdf">Read my r&eacute;sum&eacute; &nearr;</a></div></div></section>
+</main><footer id="contact"><small>Contact</small><h2>Let's <em>work.</em></h2>
 <a href="mailto:manasvig43@gmail.com">manasvig43@gmail.com &nearr;</a>
-<div><a href="https://github.com/manasvignesh">GitHub &nearr;</a><a href="https://www.linkedin.com/in/manas-vignesh-56254b364/">LinkedIn &nearr;</a><a href="#top">Back to top &uarr;</a></div></footer></body></html>
-
-
-
-
+<div><a href="https://github.com/manasvignesh">GitHub &nearr;</a><a href="https://www.linkedin.com/in/manas-vignesh-56254b364/">LinkedIn &nearr;</a><a href="#top">Back to top &uarr;</a></div></footer><div id="flight-root"></div></body></html>
